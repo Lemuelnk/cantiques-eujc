@@ -118,9 +118,7 @@ export function detectApiEnvironment(endpoint: string): ApiEnvironmentKind {
       hostname === 'dev-lnk-studio.pages.dev' ||
       hostname.endsWith('.dev-lnk-studio.pages.dev') ||
       hostname === 'lnk-studio-dev.pages.dev' ||
-      hostname.endsWith('.lnk-studio-dev.pages.dev') ||
-      hostname === 'lnk-design-touch-staging.pages.dev' ||
-      hostname.endsWith('.lnk-design-touch-staging.pages.dev')
+      hostname.endsWith('.lnk-studio-dev.pages.dev')
     ) {
       return 'dev';
     }
@@ -180,9 +178,11 @@ export async function fetchWithTimeout(
 export function resolveReportApiEndpointForHost(
   hostname?: string,
   configuredEndpoint?: string,
+  appEnv?: string,
 ): string {
   const configured = configuredEndpoint?.trim();
   const browserDevHost = Boolean(hostname && isDevHostname(hostname));
+  const envIsDev = appEnv?.trim().toLowerCase() === 'development';
 
   if (configured) {
     if (browserDevHost && detectApiEnvironment(configured) === 'prod') {
@@ -191,7 +191,7 @@ export function resolveReportApiEndpointForHost(
     return configured;
   }
 
-  if (browserDevHost) {
+  if (browserDevHost || envIsDev) {
     return REPORT_API_ENDPOINTS.dev;
   }
 
@@ -201,7 +201,11 @@ export function resolveReportApiEndpointForHost(
 export function resolveReportApiEndpoint(): string {
   const env = (import.meta as {env?: Record<string, string | undefined>}).env;
   const hostname = typeof window !== 'undefined' ? window.location.hostname : undefined;
-  return resolveReportApiEndpointForHost(hostname, env?.VITE_REPORT_API_ENDPOINT);
+  return resolveReportApiEndpointForHost(
+    hostname,
+    env?.VITE_REPORT_API_ENDPOINT,
+    env?.VITE_APP_ENV,
+  );
 }
 
 export const REPORT_API_ENDPOINT = resolveReportApiEndpoint();

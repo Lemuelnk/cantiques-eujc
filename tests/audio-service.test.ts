@@ -296,6 +296,10 @@ test('isDevHostname and detectApiEnvironment distinguish DEV and PROD hosts accu
     resolveReportApiEndpointForHost('cantiques-eujc.lnk-studio.com', undefined),
     REPORT_API_ENDPOINTS.prod,
   );
+  assert.equal(
+    resolveReportApiEndpointForHost('preview.example.com', undefined, 'development'),
+    REPORT_API_ENDPOINTS.dev,
+  );
 });
 
 test('normalizeAdminToken cleans whitespace, quotes, zero-width chars, and Bearer prefix', () => {

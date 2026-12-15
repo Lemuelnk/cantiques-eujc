@@ -1,6 +1,6 @@
 # Guide de configuration DEV, API, Audio R2, Admin & Bascule PROD
 
-Ce document rassemble l’architecture opérationnelle et la configuration **DEV / PROD** de **Cantiques EUJC** (`Lemuelnk/cantiques-eujc`, branches `dev` et `main`), de son backend **LNK Studio** (`Lemuelnk/lnk-studio`, branches `dev` et `main`), du stockage audio **Cloudflare R2** et de la distribution **Android OTA**.
+Ce document rassemble l’architecture opérationnelle et la configuration **DEV / PROD** de **Cantiques EUJC** (`Lemuelnk/cantiques-eujc` sur `main`, déployé sur `cantiques-eujc-dev` DEV et `cantiques-eujc` PROD), de son backend **LNK Studio** (`Lemuelnk/lnk-studio`), du stockage audio **Cloudflare R2** et de la distribution **Android OTA**.
 
 > **Règle de sécurité :** ne jamais commiter de secrets (`CANTIQUES_GITHUB_TOKEN`, `REVIEW_ADMIN_TOKEN`, `CANTIQUES_TURNSTILE_SECRET`, `TURNSTILE_SECRET`, `ADMIN_WEBHOOK_SECRET`, clés Android ou Supabase `SERVICE_ROLE_KEY`). Toutes ces valeurs résident uniquement dans Cloudflare Pages Secrets et GitHub Actions Secrets.
 
@@ -10,11 +10,11 @@ Ce document rassemble l’architecture opérationnelle et la configuration **DEV
 
 | Composant | Environnement **DEV (Tests)** | Environnement **PROD (Public)** |
 | --- | --- | --- |
-| **PWA - Dépôt & branche GitHub** | `Lemuelnk/cantiques-eujc` (branche `dev`) | `Lemuelnk/cantiques-eujc` (branche `main`) |
-| **PWA - Projet Cloudflare Pages** | Projet DEV (ex. `dev-cantiques-eujc` / `cantiques-eujc-dev`) | Projet PROD (`cantiques-eujc`) |
+| **PWA - Dépôt & branche GitHub** | `Lemuelnk/cantiques-eujc` (branche `main`) | `Lemuelnk/cantiques-eujc` (branche `main`) |
+| **PWA - Projet Cloudflare Pages** | `cantiques-eujc-dev` | `cantiques-eujc` |
 | **PWA - Domaine** | `https://dev-cantiques-eujc.lnk-studio.com` | `https://cantiques-eujc.lnk-studio.com` |
-| **Backend - Dépôt & branche GitHub** | `Lemuelnk/lnk-studio` (branche `dev`) | `Lemuelnk/lnk-studio` (branche `main`) |
-| **Backend - Projet Cloudflare Pages** | Projet DEV (ex. `dev-lnk-studio` / `lnk-studio-dev`) | Projet PROD (`lnk-studio`) |
+| **Backend - Dépôt GitHub** | `Lemuelnk/lnk-studio` | `Lemuelnk/lnk-studio` |
+| **Backend - Projet Cloudflare Pages** | `lnk-studio-dev` (ou projet DEV dédié) | `lnk-studio` |
 | **Backend - Domaine & API** | `https://dev.lnk-studio.com/api/cantiques-reports` | `https://lnk-studio.com/api/cantiques-reports` |
 | **Base Cloudflare D1 (binding)** | `REVIEWS_DB` -> base D1 DEV dédiée | `REVIEWS_DB` -> base D1 PROD dédiée |
 | **Stockage Audio R2 (binding & CDN)** | `AUDIO_BUCKET` -> `https://audio.lnk-studio.com` (préfixes `pending-reports/development/` & `cantiques/`) | `AUDIO_BUCKET` -> `https://audio.lnk-studio.com` (préfixes `pending-reports/production/` & `cantiques/`) |
@@ -30,36 +30,35 @@ Ce document rassemble l’architecture opérationnelle et la configuration **DEV
 Dans **GitHub -> Settings -> Applications -> Cloudflare Pages -> Configure** : vérifiez l’accès aux dépôts `Lemuelnk/cantiques-eujc` et `Lemuelnk/lnk-studio` pour leurs projets Cloudflare Pages respectifs (DEV et PROD).
 
 ### 2.2 Token GitHub dédié à l’automatisation Admin (`CANTIQUES_GITHUB_TOKEN`)
-Créez un **Fine-grained Personal Access Token** par environnement (ou scopé sur `Lemuelnk/cantiques-eujc` avec `Contents: Read and write`, `Pull requests: Read and write`, `Metadata: Read-only`) :
-- **DEV** (`lnk-studio-admin-cantiques-dev`) : utilisé par le backend DEV avec `GITHUB_BASE_BRANCH=dev`.
-- **PROD** (`lnk-studio-admin-cantiques-prod`) : utilisé par le backend PROD avec `GITHUB_BASE_BRANCH=main`.
+Créez un **Fine-grained Personal Access Token** par environnement, limité **uniquement** au dépôt `Lemuelnk/cantiques-eujc` avec `Contents: Read and write`, `Pull requests: Read and write`, `Metadata: Read-only` :
+- **DEV** (`lnk-studio-admin-cantiques-dev`) : utilisé par le backend DEV avec `GITHUB_REPO=cantiques-eujc` et `GITHUB_BASE_BRANCH=main`.
+- **PROD** (`lnk-studio-admin-cantiques-prod`) : utilisé par le backend PROD avec `GITHUB_REPO=cantiques-eujc` et `GITHUB_BASE_BRANCH=main`.
 - Ne jamais réutiliser `SITE_GITHUB_TOKEN` (réservé au site LNK Studio).
 
 Côté backend (`functions/api/_lib/github-cantiques.js`), le garde-fou impose :
-- `APP_ENV=development` -> uniquement `Lemuelnk/cantiques-eujc@dev` (branche configurée via `GITHUB_BASE_BRANCH=dev`)
-- `APP_ENV=production` -> uniquement `Lemuelnk/cantiques-eujc@main` (branche configurée via `GITHUB_BASE_BRANCH=main`)
+- `APP_ENV=development` -> uniquement `Lemuelnk/cantiques-eujc@main`
+- `APP_ENV=production` -> uniquement `Lemuelnk/cantiques-eujc@main`
 
 ### 2.3 Secrets & Variables GitHub Actions (`Lemuelnk/cantiques-eujc`)
 Configurez deux **GitHub Environments** (`development` et `production`) dans **Settings -> Environments** :
 - **Par environnement (`development` / `production`)** :
-  - Secret `ADMIN_WEBHOOK_SECRET` : secret correspondant au backend DEV ou PROD, envoyé par `.github/workflows/pr-merged-webhook.yml` (`X-Webhook-Secret`) vers `?action=pr_merged_webhook` lors du merge d’une PR sur `dev` ou `main`.
-  - Secret `CLOUDFLARE_DEPLOY_HOOK` (ou secrets de dépôt `CLOUDFLARE_DEPLOY_HOOK_DEV` / `CLOUDFLARE_DEPLOY_HOOK_PROD`) : URL du Deploy Hook Cloudflare Pages déclenchée par `.github/workflows/ci-data-sync.yml` après un commit automatique `[skip ci]`.
-  - Variable `REPORT_API_ENDPOINT` : `https://dev.lnk-studio.com/api/cantiques-reports` dans `development`, `https://lnk-studio.com/api/cantiques-reports` dans `production`.
+  - Secret `ADMIN_WEBHOOK_SECRET` (ou secrets de dépôt `ADMIN_WEBHOOK_SECRET_DEV` / `ADMIN_WEBHOOK_SECRET_PROD`) : secret envoyé par `.github/workflows/pr-merged-webhook.yml` (`X-Webhook-Secret`) vers `?action=pr_merged_webhook` lors du merge d’une PR sur `main` (`notify-prod` avec `environment: "production"` et `notify-dev` avec `environment: "development"`).
   - Secrets Android (`ANDROID_SIGNING_KEYSTORE_BASE64`, `ANDROID_SIGNING_KEYSTORE_PASSWORD`, `ANDROID_SIGNING_KEY_ALIAS`, `ANDROID_SIGNING_KEY_PASSWORD`).
 - **Secrets de dépôt** :
+  - `CLOUDFLARE_DEPLOY_HOOK_PROD` (ou `CLOUDFLARE_DEPLOY_HOOK`) et `CLOUDFLARE_DEPLOY_HOOK_DEV` : URLs des Deploy Hooks Cloudflare Pages déclenchées par `.github/workflows/ci-data-sync.yml` après un commit automatique `[skip ci]`.
   - `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_OTA_BUCKET` (`cantiques-releases`) : utilisés par `.github/workflows/android-ota-supabase.yml` et `android-build-release.yml`.
 
 ---
 
-## 3. Configuration Cloudflare Pages - PWA (DEV & PROD `cantiques-eujc`)
+## 3. Configuration Cloudflare Pages - PWA (`cantiques-eujc-dev` & `cantiques-eujc`)
 
 ### 3.1 Build Bun & Déploiement fiable depuis GitHub / AI Studio
 Le dépôt inclut `.bun-version` (`1.4.5`), `"packageManager": "bun@1.4.5"` et `bun.lock` (`lockfileVersion: 2`).
 Si Cloudflare Pages mélange `npm install` par-dessus `bun install --frozen-lockfile`, ou exécute une version de Bun différente de `1.4.5`, le déploiement échoue.
 
-Dans **Cloudflare Dashboard -> Workers & Pages -> `<projet cantiques-eujc>` -> Settings -> Builds & deployments** :
+Dans **Cloudflare Dashboard -> Workers & Pages -> `<projet cantiques-eujc-dev ou cantiques-eujc>` -> Settings -> Builds & deployments** :
 1. **Build system version** : sélectionner la version la plus récente (**v3**).
-2. **Production branch** : `dev` sur le projet DEV, `main` sur le projet PROD.
+2. **Production branch** : `main` sur les deux projets (`cantiques-eujc-dev` DEV et `cantiques-eujc` PROD).
 3. **Build output directory** : `dist`.
 4. **Build command** (deux modes fiables) :
    - **Mode standard recommandé (avec `BUN_VERSION = 1.4.5`)** :
@@ -107,7 +106,7 @@ Le backend Cloudflare Pages Functions expose l’endpoint `/api/cantiques-report
   - `PATCH /api/cantiques-reports?id=<uuid>` : édition des champs ou du statut.
   - `DELETE /api/cantiques-reports?id=<uuid>` : suppression en D1 (+ suppression automatique de l’objet R2 uniquement s’il est dans `pending-reports/...`).
   - `POST /api/cantiques-reports?action=audio_promote` : promeut un fichier audio de la quarantaine (`pending-reports/<env>/<reportId>.<ext>`) vers le catalogue public (`cantiques/<categoryId>/<hymnId>/<versionId>/<trackId>.<ext>`) après revalidation binaire R2 et met à jour la fiche D1.
-  - `POST /api/cantiques-reports?action=apply` / `apply_direct` : crée une Pull Request sur le dépôt GitHub cible (`Lemuelnk/cantiques-eujc`, branche `dev` en DEV ou `main` en PROD) pour modifier `legacy-pwa/app/data/canonical/*.json`.
+  - `POST /api/cantiques-reports?action=apply` / `apply_direct` : crée une Pull Request sur le dépôt GitHub cible (`Lemuelnk/cantiques-eujc`, branche `main`) pour modifier `legacy-pwa/app/data/canonical/*.json`.
   - `POST /api/cantiques-reports?action=pr_merged_webhook` : authentifié par `X-Webhook-Secret` (`ADMIN_WEBHOOK_SECRET`), clôture les signalements liés à une PR fusionnée (`applied`).
 
 ### 4.2 Base D1 (`REVIEWS_DB`) & Migrations
@@ -135,8 +134,8 @@ Important : lors de la création ou du renommage d’un projet Cloudflare Pages,
   - `CANTIQUES_ENV` (optionnel, ex. `development` / `production`)
   - `GITHUB_OWNER` (`Lemuelnk`)
   - `GITHUB_REPO` (`cantiques-eujc` en DEV comme en PROD)
-  - `GITHUB_BASE_BRANCH` (`dev` en DEV, `main` en PROD)
-  - `ALLOWED_ORIGINS` (`https://dev-cantiques-eujc.lnk-studio.com,...` en DEV ; `https://cantiques-eujc.lnk-studio.com` en PROD)
+  - `GITHUB_BASE_BRANCH` (`main` en DEV comme en PROD)
+  - `ALLOWED_ORIGINS` (`https://dev-cantiques-eujc.lnk-studio.com,https://cantiques-eujc-dev.pages.dev,...` en DEV ; `https://cantiques-eujc.lnk-studio.com,https://cantiques-eujc.pages.dev` en PROD)
   - `REQUIRE_CF_ACCESS` (`true` recommandé si Cloudflare Zero Trust protège `/admin` et l’API admin)
 - **Secrets** : `CANTIQUES_GITHUB_TOKEN`, `SITE_GITHUB_TOKEN`, `REVIEW_ADMIN_TOKEN`, `CANTIQUES_TURNSTILE_SECRET` (ou `TURNSTILE_SECRET`), `ADMIN_WEBHOOK_SECRET`, `IP_HASH_SALT`.
 

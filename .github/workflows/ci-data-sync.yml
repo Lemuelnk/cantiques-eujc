@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - main
-      - dev
     paths:
       - '.github/workflows/ci-data-sync.yml'
       - 'legacy-pwa/app/data/canonical/**'
@@ -18,8 +17,7 @@ permissions:
 
 jobs:
   sync-and-verify:
-    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev'
-    environment: ${{ github.ref == 'refs/heads/main' && 'production' || 'development' }}
+    if: github.ref == 'refs/heads/main'
     permissions:
       contents: write
     runs-on: ubuntu-latest
@@ -50,7 +48,7 @@ jobs:
 
       - name: Commit derived data if canonical files changed (push only)
         id: commit-derived
-        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev')
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
           HAS_REAL_DATA_DIFF=false
           if [ -n "$(git status --porcelain -- public/assets/share)" ]; then
@@ -68,8 +66,8 @@ jobs:
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add shared/data public/data public/assets/share public/sitemap.xml
             git commit -m "chore(data): sync derived catalog & search index [skip ci]"
-            git pull --rebase origin "${GITHUB_REF_NAME}"
-            git push origin "HEAD:${GITHUB_REF_NAME}"
+            git pull --rebase origin main
+            git push
             echo "pushed=true" >> "$GITHUB_OUTPUT"
           else
             git checkout -- shared/data public/data public/sitemap.xml || true
@@ -82,11 +80,15 @@ jobs:
       - name: Production Vite build
         run: bun run build
 
-      - name: Trigger Cloudflare Pages Deploy Hook (after auto-sync commit)
+      - name: Trigger Cloudflare Pages Deploy Hooks (PROD & DEV after auto-sync commit)
         if: steps.commit-derived.outputs.pushed == 'true'
         env:
-          DEPLOY_HOOK: ${{ github.ref == 'refs/heads/main' && (secrets.CLOUDFLARE_DEPLOY_HOOK_PROD || secrets.CLOUDFLARE_DEPLOY_HOOK) || (secrets.CLOUDFLARE_DEPLOY_HOOK_DEV || secrets.CLOUDFLARE_DEPLOY_HOOK) }}
+          DEPLOY_HOOK_PROD: ${{ secrets.CLOUDFLARE_DEPLOY_HOOK_PROD || secrets.CLOUDFLARE_DEPLOY_HOOK }}
+          DEPLOY_HOOK_DEV: ${{ secrets.CLOUDFLARE_DEPLOY_HOOK_DEV }}
         run: |
-          if [ -n "$DEPLOY_HOOK" ]; then
-            curl -fsS -X POST "$DEPLOY_HOOK"
+          if [ -n "$DEPLOY_HOOK_PROD" ]; then
+            curl -fsS -X POST "$DEPLOY_HOOK_PROD"
+          fi
+          if [ -n "$DEPLOY_HOOK_DEV" ] && [ "$DEPLOY_HOOK_DEV" != "$DEPLOY_HOOK_PROD" ]; then
+            curl -fsS -X POST "$DEPLOY_HOOK_DEV"
           fi

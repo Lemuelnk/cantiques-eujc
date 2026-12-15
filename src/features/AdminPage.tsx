@@ -310,6 +310,7 @@ export function AdminPage() {
 
   const adminPwa = useAdminPwa(token);
   const seenReportIdsRef = useRef<Set<string> | null>(null);
+  const skipNextInitialFetchRef = useRef(false);
 
   // Queue filters & state
   const [statusFilter, setStatusFilter] = useState<string>('all');
@@ -364,6 +365,46 @@ export function AdminPage() {
     [showToast],
   );
 
+  const formatAdminErrorMessage = useCallback(
+    (err: unknown, fallbackMessage: string): string => {
+      let apiHost = apiEndpoint;
+      try {
+        apiHost = new URL(apiEndpoint).hostname;
+      } catch {
+        // Fallback to raw endpoint
+      }
+      const envLabel =
+        apiEnvironment === 'dev' ? 'DEV' : apiEnvironment === 'prod' ? 'PROD' : 'cible';
+
+      if (err instanceof AdminApiError) {
+        if (err.status === 401) {
+          return `Clé Admin invalide (401) pour l’API ${envLabel} (${apiHost}). Vérifiez que le jeton correspond bien au secret REVIEW_ADMIN_TOKEN de cet environnement.`;
+        }
+        if (err.status === 429) {
+          return `Trop de tentatives (429) vers l’API ${envLabel} (${apiHost}). Patientez quelques instants avant de réessayer (ce n’est pas nécessairement une mauvaise clé).`;
+        }
+        if (err.status === 503) {
+          return `Service API ${envLabel} (${apiHost}) non configuré ou indisponible (503) : ${err.message} Vérifiez les secrets Cloudflare Pages (REVIEW_ADMIN_TOKEN / D1) puis redéployez.`;
+        }
+        if (err.status === 403) {
+          return `Accès refusé (403) par ${apiHost} : ${err.message} Vérifiez Cloudflare Access (REQUIRE_CF_ACCESS) ou les origines autorisées (ALLOWED_ORIGINS).`;
+        }
+        if (err.status >= 500) {
+          return `Erreur serveur (${err.status}) sur l’API ${envLabel} (${apiHost}) : ${err.message}`;
+        }
+      }
+
+      if (err instanceof TypeError) {
+        return `Impossible de contacter l’API (${apiHost}) : blocage CORS ou réseau. Vérifiez l’origine (${currentHostname || 'courante'}) dans ALLOWED_ORIGINS côté LNK Studio.`;
+      }
+      if (err instanceof Error && err.message.includes('Délai d’attente')) {
+        return `Délai d’attente dépassé vers ${apiHost}. Le serveur répond trop lentement ou votre connexion est instable.`;
+      }
+      return err instanceof Error ? err.message : fallbackMessage;
+    },
+    [apiEndpoint, apiEnvironment, currentHostname],
+  );
+
   const loadReports = useCallback(
     async (activeToken: string, options?: {silent?: boolean}) => {
       if (!activeToken) return;
@@ -400,8 +441,7 @@ export function AdminPage() {
           return;
         }
         if (!options?.silent) {
-          const msg = err instanceof Error ? err.message : 'Impossible de charger les signalements.';
-          setListError(msg);
+          setListError(formatAdminErrorMessage(err, 'Impossible de charger les signalements.'));
         }
       } finally {
         if (!options?.silent) {
@@ -415,15 +455,19 @@ export function AdminPage() {
       scopeFilter,
       sourceFilter,
       handleUnauthorized,
+      formatAdminErrorMessage,
       adminPwa.permission,
       adminPwa.notifyNewReports,
     ],
   );
 
   useEffect(() => {
-    if (token) {
-      loadReports(token);
+    if (!token) return;
+    if (skipNextInitialFetchRef.current) {
+      skipNextInitialFetchRef.current = false;
+      return;
     }
+    loadReports(token);
   }, [token, loadReports]);
 
   // Deep-link via ?report=<id> or Service Worker notification click message
@@ -466,43 +510,32 @@ export function AdminPage() {
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    const candidate = normalizeAdminToken(tokenInput);
+    const candidate = normalizeAdminToken(tokenInput.trim());
     if (!candidate) return;
     setCheckingAuth(true);
     setAuthError(null);
     try {
-      await fetchAdminReports(candidate, {limit: 1});
+      const initialRes = await fetchAdminReports(candidate, {
+        status: statusFilter,
+        type: typeFilter,
+        scope: scopeFilter,
+        source: sourceFilter,
+        limit: 200,
+        offset: 0,
+      });
+      const initialReports = initialRes.reports || [];
+      seenReportIdsRef.current = new Set(initialReports.map((r) => r.id));
+      setReports(initialReports);
+      setCounts(initialRes.counts || EMPTY_COUNTS);
+      setListError(null);
+      skipNextInitialFetchRef.current = true;
       saveAdminToken(candidate);
       setToken(candidate);
       setTokenInput('');
       setShowToken(false);
       showToast('Connexion Admin réussie.', 'success');
     } catch (err) {
-      let apiHost = apiEndpoint;
-      try {
-        apiHost = new URL(apiEndpoint).hostname;
-      } catch {
-        // Fallback to raw endpoint
-      }
-      const envLabel =
-        apiEnvironment === 'dev' ? 'DEV' : apiEnvironment === 'prod' ? 'PROD' : 'cible';
-      let msg: string;
-      if (err instanceof AdminApiError && err.status === 401) {
-        msg = `Jeton Admin refusé (401) par l’API ${envLabel} (${apiHost}). Vérifiez que la clé correspond bien au secret REVIEW_ADMIN_TOKEN de cet environnement.`;
-      } else if (err instanceof AdminApiError && err.status === 403) {
-        msg = `Accès refusé (403) par ${apiHost}. Vérifiez Cloudflare Access (REQUIRE_CF_ACCESS) ou les origines autorisées (ALLOWED_ORIGINS).`;
-      } else if (err instanceof AdminApiError && err.status === 503) {
-        msg = `Service API ${envLabel} (${apiHost}) non configuré ou indisponible (503) : ${err.message} Pensez à vérifier les secrets Cloudflare Pages (REVIEW_ADMIN_TOKEN) et à redéployer.`;
-      } else if (err instanceof AdminApiError && err.status >= 500) {
-        msg = `Erreur serveur (${err.status}) sur l’API ${envLabel} (${apiHost}) : ${err.message}`;
-      } else if (err instanceof TypeError) {
-        msg = `Impossible de contacter l’API (${apiHost}). Si vous êtes sur ${currentHostname || 'cet aperçu'}, vérifiez l’autorisation CORS (ALLOWED_ORIGINS) côté LNK Studio.`;
-      } else if (err instanceof Error && err.message.includes('Délai d’attente')) {
-        msg = `Délai d’attente dépassé vers ${apiHost}. Le serveur répond trop lentement ou votre connexion est instable.`;
-      } else {
-        msg = err instanceof Error ? err.message : 'Connexion impossible.';
-      }
-      setAuthError(msg);
+      setAuthError(formatAdminErrorMessage(err, 'Connexion impossible.'));
     } finally {
       setCheckingAuth(false);
     }

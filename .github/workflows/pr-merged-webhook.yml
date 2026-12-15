@@ -5,62 +5,21 @@ on:
     types: [closed]
     branches:
       - main
-      - dev
 
 permissions:
   contents: read
 
 jobs:
-  notify-pr-merged:
+  notify-prod:
     if: github.event.pull_request.merged == true
-    environment: ${{ github.event.pull_request.base.ref == 'main' && 'production' || 'development' }}
+    environment: production
     runs-on: ubuntu-latest
     steps:
-      - name: Resolve and validate target endpoint
-        id: target
+      - name: Call PROD pr_merged_webhook
         env:
-          BASE_REF: ${{ github.event.pull_request.base.ref }}
-          CONFIGURED_ENDPOINT: ${{ vars.REPORT_API_ENDPOINT }}
-        run: |
-          if [ "$BASE_REF" = "main" ]; then
-            TARGET_ENV="production"
-            EXPECTED_HOST="lnk-studio.com"
-            DEFAULT_ENDPOINT="https://lnk-studio.com/api/cantiques-reports"
-          elif [ "$BASE_REF" = "dev" ]; then
-            TARGET_ENV="development"
-            EXPECTED_HOST="dev.lnk-studio.com"
-            DEFAULT_ENDPOINT="https://dev.lnk-studio.com/api/cantiques-reports"
-          else
-            echo "::error::Branche cible non prise en charge pour pr_merged_webhook: $BASE_REF"
-            exit 1
-          fi
-
-          EFFECTIVE_ENDPOINT="${CONFIGURED_ENDPOINT:-$DEFAULT_ENDPOINT}"
-
-          node -e '
-            const endpoint = new URL(process.env.EFFECTIVE_ENDPOINT);
-            const expectedHost = process.env.EXPECTED_HOST;
-            const path = endpoint.pathname.endsWith("/")
-              ? endpoint.pathname.slice(0, -1)
-              : endpoint.pathname;
-            if (endpoint.protocol !== "https:" || endpoint.hostname !== expectedHost) {
-              console.error(`::error::REPORT_API_ENDPOINT (${endpoint.hostname}) doit cibler https://${expectedHost} pour la branche ${process.env.BASE_REF}.`);
-              process.exit(1);
-            }
-            if (path !== "/api/cantiques-reports") {
-              console.error("::error::REPORT_API_ENDPOINT has an unexpected path.");
-              process.exit(1);
-            }
-          ' EFFECTIVE_ENDPOINT="$EFFECTIVE_ENDPOINT" EXPECTED_HOST="$EXPECTED_HOST" BASE_REF="$BASE_REF"
-
-          echo "environment=$TARGET_ENV" >> "$GITHUB_OUTPUT"
-          echo "endpoint=$EFFECTIVE_ENDPOINT" >> "$GITHUB_OUTPUT"
-
-      - name: Call pr_merged_webhook
-        env:
-          WEBHOOK_SECRET: ${{ secrets.ADMIN_WEBHOOK_SECRET }}
-          TARGET_ENV: ${{ steps.target.outputs.environment }}
-          REPORT_API_ENDPOINT: ${{ steps.target.outputs.endpoint }}
+          WEBHOOK_SECRET: ${{ secrets.ADMIN_WEBHOOK_SECRET_PROD || secrets.ADMIN_WEBHOOK_SECRET }}
+          ENDPOINT_OVERRIDE: ${{ vars.REPORT_API_ENDPOINT_PROD }}
+          LEGACY_VAR_ENDPOINT: ${{ vars.REPORT_API_ENDPOINT }}
           REPOSITORY: ${{ github.repository }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           PR_URL: ${{ github.event.pull_request.html_url }}
@@ -70,14 +29,36 @@ jobs:
           BASE_REF: ${{ github.event.pull_request.base.ref }}
         run: |
           if [ -z "$WEBHOOK_SECRET" ]; then
-            echo "::error::ADMIN_WEBHOOK_SECRET n'est pas configuré dans l'environnement GitHub (${TARGET_ENV})."
+            echo "::error::ADMIN_WEBHOOK_SECRET (ou ADMIN_WEBHOOK_SECRET_PROD) doit être configuré dans l'environnement GitHub production."
             exit 1
           fi
+
+          TARGET_URL=$(node -e '
+            const fallback = "https://lnk-studio.com/api/cantiques-reports";
+            const candidates = [process.env.ENDPOINT_OVERRIDE, process.env.LEGACY_VAR_ENDPOINT, fallback];
+            let chosen = null;
+            for (const raw of candidates) {
+              const trimmed = (raw || "").trim();
+              if (!trimmed) continue;
+              const parsed = new URL(trimmed);
+              const path = parsed.pathname.endsWith("/") ? parsed.pathname.slice(0, -1) : parsed.pathname;
+              if (parsed.protocol === "https:" && parsed.hostname === "lnk-studio.com" && path === "/api/cantiques-reports") {
+                parsed.searchParams.set("action", "pr_merged_webhook");
+                chosen = parsed.toString();
+                break;
+              }
+            }
+            if (!chosen) {
+              console.error("::error::Aucun endpoint PROD valide (https://lnk-studio.com/api/cantiques-reports).");
+              process.exit(1);
+            }
+            process.stdout.write(chosen);
+          ')
 
           PAYLOAD=$(node -e '
             console.log(JSON.stringify({
               action: "pr_merged_webhook",
-              environment: process.env.TARGET_ENV,
+              environment: "production",
               repository: process.env.REPOSITORY,
               prNumber: Number(process.env.PR_NUMBER),
               prUrl: process.env.PR_URL,
@@ -88,14 +69,73 @@ jobs:
             }));
           ')
 
-          ENDPOINT=$(node -e '
-            const url = new URL(process.env.REPORT_API_ENDPOINT);
-            url.searchParams.set("action", "pr_merged_webhook");
-            process.stdout.write(url.toString());
+          curl --fail-with-body --silent --show-error --max-time 30 \
+            -X POST "$TARGET_URL" \
+            -H "Content-Type: application/json" \
+            -H "X-Webhook-Secret: ${WEBHOOK_SECRET}" \
+            -d "$PAYLOAD"
+
+  notify-dev:
+    if: github.event.pull_request.merged == true
+    environment: development
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call DEV pr_merged_webhook
+        env:
+          WEBHOOK_SECRET: ${{ secrets.ADMIN_WEBHOOK_SECRET_DEV || secrets.ADMIN_WEBHOOK_SECRET }}
+          ENDPOINT_OVERRIDE: ${{ vars.REPORT_API_ENDPOINT_DEV }}
+          LEGACY_VAR_ENDPOINT: ${{ vars.REPORT_API_ENDPOINT }}
+          REPOSITORY: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          MERGED_AT: ${{ github.event.pull_request.merged_at }}
+          MERGE_COMMIT_SHA: ${{ github.event.pull_request.merge_commit_sha }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+        run: |
+          if [ -z "$WEBHOOK_SECRET" ]; then
+            echo "::notice::ADMIN_WEBHOOK_SECRET absent de l'environnement GitHub development; notification DEV ignorée."
+            exit 0
+          fi
+
+          TARGET_URL=$(node -e '
+            const fallback = "https://dev.lnk-studio.com/api/cantiques-reports";
+            const candidates = [process.env.ENDPOINT_OVERRIDE, process.env.LEGACY_VAR_ENDPOINT, fallback];
+            let chosen = null;
+            for (const raw of candidates) {
+              const trimmed = (raw || "").trim();
+              if (!trimmed) continue;
+              const parsed = new URL(trimmed);
+              const path = parsed.pathname.endsWith("/") ? parsed.pathname.slice(0, -1) : parsed.pathname;
+              if (parsed.protocol === "https:" && parsed.hostname === "dev.lnk-studio.com" && path === "/api/cantiques-reports") {
+                parsed.searchParams.set("action", "pr_merged_webhook");
+                chosen = parsed.toString();
+                break;
+              }
+            }
+            if (!chosen) {
+              console.error("::error::Aucun endpoint DEV valide (https://dev.lnk-studio.com/api/cantiques-reports).");
+              process.exit(1);
+            }
+            process.stdout.write(chosen);
+          ')
+
+          PAYLOAD=$(node -e '
+            console.log(JSON.stringify({
+              action: "pr_merged_webhook",
+              environment: "development",
+              repository: process.env.REPOSITORY,
+              prNumber: Number(process.env.PR_NUMBER),
+              prUrl: process.env.PR_URL,
+              prTitle: process.env.PR_TITLE,
+              mergedAt: process.env.MERGED_AT,
+              mergeCommitSha: process.env.MERGE_COMMIT_SHA,
+              baseRef: process.env.BASE_REF,
+            }));
           ')
 
           curl --fail-with-body --silent --show-error --max-time 30 \
-            -X POST "$ENDPOINT" \
+            -X POST "$TARGET_URL" \
             -H "Content-Type: application/json" \
             -H "X-Webhook-Secret: ${WEBHOOK_SECRET}" \
             -d "$PAYLOAD"
