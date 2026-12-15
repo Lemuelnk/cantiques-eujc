@@ -7,7 +7,7 @@ Ce document décrit l’architecture multiplateforme de **Cantiques EUJC**, con�
 ## 1. Vue d’ensemble du dépôt
 
 ```text
-cantiques-eujc-dev/
+cantiques-eujc/
 ├── .bun-version                  # Version Bun épinglée (1.4.5) pour CI et Cloudflare Pages
 ├── .github/
 │   ├── social-preview.png        # Bannière sociale GitHub (1280×640)

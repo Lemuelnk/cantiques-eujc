@@ -5,6 +5,7 @@ on:
     types: [closed]
     branches:
       - main
+      - dev
 
 permissions:
   contents: read
@@ -12,36 +13,55 @@ permissions:
 jobs:
   notify-pr-merged:
     if: github.event.pull_request.merged == true
+    environment: ${{ github.event.pull_request.base.ref == 'main' && 'production' || 'development' }}
     runs-on: ubuntu-latest
     steps:
-      - name: Validate DEV endpoint
+      - name: Resolve and validate target endpoint
+        id: target
         env:
-          REPORT_API_ENDPOINT: ${{ vars.REPORT_API_ENDPOINT }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+          CONFIGURED_ENDPOINT: ${{ vars.REPORT_API_ENDPOINT }}
         run: |
-          if [ -z "$REPORT_API_ENDPOINT" ]; then
-            echo "::error::REPORT_API_ENDPOINT must be configured for the DEV repository."
+          if [ "$BASE_REF" = "main" ]; then
+            TARGET_ENV="production"
+            EXPECTED_HOST="lnk-studio.com"
+            DEFAULT_ENDPOINT="https://lnk-studio.com/api/cantiques-reports"
+          elif [ "$BASE_REF" = "dev" ]; then
+            TARGET_ENV="development"
+            EXPECTED_HOST="dev.lnk-studio.com"
+            DEFAULT_ENDPOINT="https://dev.lnk-studio.com/api/cantiques-reports"
+          else
+            echo "::error::Branche cible non prise en charge pour pr_merged_webhook: $BASE_REF"
             exit 1
           fi
 
+          EFFECTIVE_ENDPOINT="${CONFIGURED_ENDPOINT:-$DEFAULT_ENDPOINT}"
+
           node -e '
-            const endpoint = new URL(process.env.REPORT_API_ENDPOINT);
+            const endpoint = new URL(process.env.EFFECTIVE_ENDPOINT);
+            const expectedHost = process.env.EXPECTED_HOST;
             const path = endpoint.pathname.endsWith("/")
               ? endpoint.pathname.slice(0, -1)
               : endpoint.pathname;
-            if (endpoint.protocol !== "https:" || endpoint.hostname !== "dev.lnk-studio.com") {
-              console.error("::error::REPORT_API_ENDPOINT must use https://dev.lnk-studio.com.");
+            if (endpoint.protocol !== "https:" || endpoint.hostname !== expectedHost) {
+              console.error(`::error::REPORT_API_ENDPOINT (${endpoint.hostname}) doit cibler https://${expectedHost} pour la branche ${process.env.BASE_REF}.`);
               process.exit(1);
             }
             if (path !== "/api/cantiques-reports") {
               console.error("::error::REPORT_API_ENDPOINT has an unexpected path.");
               process.exit(1);
             }
-          '
+          ' EFFECTIVE_ENDPOINT="$EFFECTIVE_ENDPOINT" EXPECTED_HOST="$EXPECTED_HOST" BASE_REF="$BASE_REF"
 
-      - name: Call DEV pr_merged_webhook
+          echo "environment=$TARGET_ENV" >> "$GITHUB_OUTPUT"
+          echo "endpoint=$EFFECTIVE_ENDPOINT" >> "$GITHUB_OUTPUT"
+
+      - name: Call pr_merged_webhook
         env:
           WEBHOOK_SECRET: ${{ secrets.ADMIN_WEBHOOK_SECRET }}
-          REPORT_API_ENDPOINT: ${{ vars.REPORT_API_ENDPOINT }}
+          TARGET_ENV: ${{ steps.target.outputs.environment }}
+          REPORT_API_ENDPOINT: ${{ steps.target.outputs.endpoint }}
+          REPOSITORY: ${{ github.repository }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           PR_URL: ${{ github.event.pull_request.html_url }}
           PR_TITLE: ${{ github.event.pull_request.title }}
@@ -50,14 +70,15 @@ jobs:
           BASE_REF: ${{ github.event.pull_request.base.ref }}
         run: |
           if [ -z "$WEBHOOK_SECRET" ]; then
-            echo "::error::ADMIN_WEBHOOK_SECRET is not configured; refusing to skip the DEV merge notification."
+            echo "::error::ADMIN_WEBHOOK_SECRET n'est pas configuré dans l'environnement GitHub (${TARGET_ENV})."
             exit 1
           fi
 
           PAYLOAD=$(node -e '
             console.log(JSON.stringify({
               action: "pr_merged_webhook",
-              environment: "development",
+              environment: process.env.TARGET_ENV,
+              repository: process.env.REPOSITORY,
               prNumber: Number(process.env.PR_NUMBER),
               prUrl: process.env.PR_URL,
               prTitle: process.env.PR_TITLE,

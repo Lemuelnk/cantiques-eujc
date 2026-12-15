@@ -115,12 +115,20 @@ export function detectApiEnvironment(endpoint: string): ApiEnvironmentKind {
     const hostname = new URL(endpoint).hostname.toLowerCase();
     if (
       hostname === 'dev.lnk-studio.com' ||
+      hostname === 'dev-lnk-studio.pages.dev' ||
+      hostname.endsWith('.dev-lnk-studio.pages.dev') ||
+      hostname === 'lnk-studio-dev.pages.dev' ||
+      hostname.endsWith('.lnk-studio-dev.pages.dev') ||
       hostname === 'lnk-design-touch-staging.pages.dev' ||
       hostname.endsWith('.lnk-design-touch-staging.pages.dev')
     ) {
       return 'dev';
     }
-    if (hostname === 'lnk-studio.com' || hostname === 'www.lnk-studio.com') {
+    if (
+      hostname === 'lnk-studio.com' ||
+      hostname === 'www.lnk-studio.com' ||
+      hostname === 'lnk-studio.pages.dev'
+    ) {
       return 'prod';
     }
   } catch {
@@ -133,6 +141,9 @@ export function isDevHostname(hostname: string): boolean {
   const host = hostname.trim().toLowerCase();
   return (
     host === 'dev-cantiques-eujc.lnk-studio.com' ||
+    host === 'dev-cantiques-eujc.pages.dev' ||
+    host.endsWith('.dev-cantiques-eujc.pages.dev') ||
+    host.endsWith('.cantiques-eujc.pages.dev') ||
     host === 'cantiques-eujc-refonte.pages.dev' ||
     host.endsWith('.cantiques-eujc-refonte.pages.dev') ||
     host === 'cantiques-eujc-dev.pages.dev' ||
@@ -166,18 +177,31 @@ export async function fetchWithTimeout(
   }
 }
 
-export function resolveReportApiEndpoint(): string {
-  const env = (import.meta as {env?: Record<string, string | undefined>}).env;
-  const configured = env?.VITE_REPORT_API_ENDPOINT?.trim();
+export function resolveReportApiEndpointForHost(
+  hostname?: string,
+  configuredEndpoint?: string,
+): string {
+  const configured = configuredEndpoint?.trim();
+  const browserDevHost = Boolean(hostname && isDevHostname(hostname));
+
   if (configured) {
+    if (browserDevHost && detectApiEnvironment(configured) === 'prod') {
+      return REPORT_API_ENDPOINTS.dev;
+    }
     return configured;
   }
 
-  if (typeof window !== 'undefined' && isDevHostname(window.location.hostname)) {
+  if (browserDevHost) {
     return REPORT_API_ENDPOINTS.dev;
   }
 
   return REPORT_API_ENDPOINTS.prod;
+}
+
+export function resolveReportApiEndpoint(): string {
+  const env = (import.meta as {env?: Record<string, string | undefined>}).env;
+  const hostname = typeof window !== 'undefined' ? window.location.hostname : undefined;
+  return resolveReportApiEndpointForHost(hostname, env?.VITE_REPORT_API_ENDPOINT);
 }
 
 export const REPORT_API_ENDPOINT = resolveReportApiEndpoint();

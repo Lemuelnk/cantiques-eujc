@@ -24,8 +24,8 @@ Avant toute contribution, lisez également le [Code de conduite](./CODE_OF_CONDU
 ### Démarrage
 
 ```bash
-git clone https://github.com/Lemuelnk/cantiques-eujc-dev.git
-cd cantiques-eujc-dev
+git clone https://github.com/Lemuelnk/cantiques-eujc.git
+cd cantiques-eujc
 bun install
 bun run dev
 ```
@@ -74,6 +74,6 @@ Une Pull Request doit expliquer le problème, la solution, les fichiers concern�
 
 ## 6. Signaler un problème
 
-- Ouvrez une [GitHub Issue](https://github.com/Lemuelnk/cantiques-eujc-dev/issues) pour une anomalie non sensible ou une proposition d’amélioration.
+- Ouvrez une [GitHub Issue](https://github.com/Lemuelnk/cantiques-eujc/issues) pour une anomalie non sensible ou une proposition d’amélioration.
 - Pour une vulnérabilité de sécurité, suivez exclusivement la procédure de [SECURITY.md](./SECURITY.md).
 - Pour une correction du corpus, indiquez le cantique concerné, la langue, le passage actuel, la correction proposée et sa source si disponible.

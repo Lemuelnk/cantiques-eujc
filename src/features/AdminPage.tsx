@@ -491,8 +491,14 @@ export function AdminPage() {
         msg = `Jeton Admin refusé (401) par l’API ${envLabel} (${apiHost}). Vérifiez que la clé correspond bien au secret REVIEW_ADMIN_TOKEN de cet environnement.`;
       } else if (err instanceof AdminApiError && err.status === 403) {
         msg = `Accès refusé (403) par ${apiHost}. Vérifiez Cloudflare Access (REQUIRE_CF_ACCESS) ou les origines autorisées (ALLOWED_ORIGINS).`;
+      } else if (err instanceof AdminApiError && err.status === 503) {
+        msg = `Service API ${envLabel} (${apiHost}) non configuré ou indisponible (503) : ${err.message} Pensez à vérifier les secrets Cloudflare Pages (REVIEW_ADMIN_TOKEN) et à redéployer.`;
+      } else if (err instanceof AdminApiError && err.status >= 500) {
+        msg = `Erreur serveur (${err.status}) sur l’API ${envLabel} (${apiHost}) : ${err.message}`;
       } else if (err instanceof TypeError) {
         msg = `Impossible de contacter l’API (${apiHost}). Si vous êtes sur ${currentHostname || 'cet aperçu'}, vérifiez l’autorisation CORS (ALLOWED_ORIGINS) côté LNK Studio.`;
+      } else if (err instanceof Error && err.message.includes('Délai d’attente')) {
+        msg = `Délai d’attente dépassé vers ${apiHost}. Le serveur répond trop lentement ou votre connexion est instable.`;
       } else {
         msg = err instanceof Error ? err.message : 'Connexion impossible.';
       }

@@ -230,6 +230,7 @@ async function adminRequest<T>(
   token: string,
   url: string,
   init?: RequestInit,
+  timeoutMs = 30_000,
 ): Promise<T> {
   const cleanToken = normalizeAdminToken(token);
   if (!cleanToken) {
@@ -258,7 +259,7 @@ async function adminRequest<T>(
         ...(init?.headers || {}),
       },
     },
-    12_000,
+    timeoutMs,
   );
 
   if (!res.ok) {
@@ -345,14 +346,19 @@ export function applyAdminReport(
   overrides: Record<string, unknown> = {},
 ): Promise<AdminApplyResponse> {
   const base = resolveAdminApiEndpoint();
-  return adminRequest<AdminApplyResponse>(token, base, {
-    method: 'POST',
-    body: JSON.stringify({
-      action: 'apply',
-      id,
-      ...overrides,
-    }),
-  });
+  return adminRequest<AdminApplyResponse>(
+    token,
+    base,
+    {
+      method: 'POST',
+      body: JSON.stringify({
+        action: 'apply',
+        id,
+        ...overrides,
+      }),
+    },
+    45_000,
+  );
 }
 
 export interface AudioUploadResponse {
@@ -369,13 +375,18 @@ export function applyDirectAdminPatch(
   payload: Record<string, unknown>,
 ): Promise<AdminApplyResponse> {
   const base = resolveAdminApiEndpoint();
-  return adminRequest<AdminApplyResponse>(token, base, {
-    method: 'POST',
-    body: JSON.stringify({
-      action: 'apply_direct',
-      ...payload,
-    }),
-  });
+  return adminRequest<AdminApplyResponse>(
+    token,
+    base,
+    {
+      method: 'POST',
+      body: JSON.stringify({
+        action: 'apply_direct',
+        ...payload,
+      }),
+    },
+    45_000,
+  );
 }
 
 export async function uploadAdminAudioFile(
@@ -442,10 +453,15 @@ export async function promoteAdminPendingAudio(
   },
 ): Promise<AudioUploadResponse> {
   const base = resolveAdminApiEndpoint();
-  return adminRequest<AudioUploadResponse>(token, `${base}?action=audio_promote`, {
-    method: 'POST',
-    body: JSON.stringify(meta),
-  });
+  return adminRequest<AudioUploadResponse>(
+    token,
+    `${base}?action=audio_promote`,
+    {
+      method: 'POST',
+      body: JSON.stringify(meta),
+    },
+    45_000,
+  );
 }
 
 export async function registerAdminPushSubscription(

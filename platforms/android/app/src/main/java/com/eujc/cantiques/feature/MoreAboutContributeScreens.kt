@@ -874,7 +874,7 @@ fun ContributeScreen(
                                         runCatching {
                                             val intent = Intent(
                                                 Intent.ACTION_VIEW,
-                                                Uri.parse("https://github.com/Lemuelnk/cantiques-eujc-dev"),
+                                                Uri.parse("https://github.com/Lemuelnk/cantiques-eujc"),
                                             ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                                             context.startActivity(intent)
                                         }
@@ -918,7 +918,7 @@ fun ContributeScreen(
                                     runCatching {
                                         val intent = Intent(
                                             Intent.ACTION_VIEW,
-                                            Uri.parse("https://github.com/Lemuelnk/cantiques-eujc-dev"),
+                                            Uri.parse("https://github.com/Lemuelnk/cantiques-eujc"),
                                         ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                                         context.startActivity(intent)
                                     }

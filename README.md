@@ -36,8 +36,8 @@ Les procédures internes de déploiement et secrets d’exploitation ne figurent
 ### Installation
 
 ```bash
-git clone https://github.com/Lemuelnk/cantiques-eujc-dev.git
-cd cantiques-eujc-dev
+git clone https://github.com/Lemuelnk/cantiques-eujc.git
+cd cantiques-eujc
 bun install
 bun run dev
 ```

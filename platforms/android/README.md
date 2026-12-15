@@ -42,7 +42,7 @@ base64 -w 0 cantiques-prod.jks
 
 ## Secrets GitHub Actions à configurer
 
-Dans **Settings → Secrets and variables → Actions** de `Lemuelnk/cantiques-eujc-dev` :
+Dans **Settings → Secrets and variables → Actions** de `Lemuelnk/cantiques-eujc` :
 
 | Secret | Rôle |
 | --- | --- |

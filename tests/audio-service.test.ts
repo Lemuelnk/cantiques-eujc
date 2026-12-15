@@ -25,6 +25,7 @@ import {
   isSafeHttpsUrl,
   PUBLIC_AUDIO_MAX_BYTES,
   REPORT_API_ENDPOINTS,
+  resolveReportApiEndpointForHost,
   validatePublicAudioFile,
 } from '../src/services/reportService';
 
@@ -261,6 +262,9 @@ test('isSafeHttpsUrl only permits HTTPS URLs', () => {
 
 test('isDevHostname and detectApiEnvironment distinguish DEV and PROD hosts accurately', () => {
   assert.equal(isDevHostname('dev-cantiques-eujc.lnk-studio.com'), true);
+  assert.equal(isDevHostname('dev-cantiques-eujc.pages.dev'), true);
+  assert.equal(isDevHostname('a1b2c3.dev-cantiques-eujc.pages.dev'), true);
+  assert.equal(isDevHostname('dev.cantiques-eujc.pages.dev'), true);
   assert.equal(isDevHostname('cantiques-eujc-dev.pages.dev'), true);
   assert.equal(isDevHostname('a1b2c3.cantiques-eujc-dev.pages.dev'), true);
   assert.equal(isDevHostname('cantiques-eujc-refonte.pages.dev'), true);
@@ -270,8 +274,28 @@ test('isDevHostname and detectApiEnvironment distinguish DEV and PROD hosts accu
   assert.equal(isDevHostname('cantiques-eujc.pages.dev'), false);
 
   assert.equal(detectApiEnvironment(REPORT_API_ENDPOINTS.dev), 'dev');
+  assert.equal(detectApiEnvironment('https://dev-lnk-studio.pages.dev/api/cantiques-reports'), 'dev');
+  assert.equal(detectApiEnvironment('https://lnk-studio-dev.pages.dev/api/cantiques-reports'), 'dev');
   assert.equal(detectApiEnvironment(REPORT_API_ENDPOINTS.prod), 'prod');
+  assert.equal(detectApiEnvironment('https://lnk-studio.pages.dev/api/cantiques-reports'), 'prod');
   assert.equal(detectApiEnvironment('https://example.com/api'), 'unknown');
+
+  assert.equal(
+    resolveReportApiEndpointForHost('dev-cantiques-eujc.lnk-studio.com', REPORT_API_ENDPOINTS.prod),
+    REPORT_API_ENDPOINTS.dev,
+  );
+  assert.equal(
+    resolveReportApiEndpointForHost('dev-cantiques-eujc.pages.dev', REPORT_API_ENDPOINTS.prod),
+    REPORT_API_ENDPOINTS.dev,
+  );
+  assert.equal(
+    resolveReportApiEndpointForHost('cantiques-eujc.lnk-studio.com', REPORT_API_ENDPOINTS.prod),
+    REPORT_API_ENDPOINTS.prod,
+  );
+  assert.equal(
+    resolveReportApiEndpointForHost('cantiques-eujc.lnk-studio.com', undefined),
+    REPORT_API_ENDPOINTS.prod,
+  );
 });
 
 test('normalizeAdminToken cleans whitespace, quotes, zero-width chars, and Bearer prefix', () => {

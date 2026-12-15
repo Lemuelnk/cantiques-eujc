@@ -1,5 +1,5 @@
 export const CANONICAL_SITE_ORIGIN = 'https://cantiques-eujc.lnk-studio.com';
-export const SOURCE_REPO_URL = 'https://github.com/Lemuelnk/cantiques-eujc-dev';
+export const SOURCE_REPO_URL = 'https://github.com/Lemuelnk/cantiques-eujc';
 
 export const DEFAULT_SEO_TITLE = 'Cantiques EUJC - Le recueil dans votre poche';
 export const DEFAULT_SEO_DESCRIPTION =
