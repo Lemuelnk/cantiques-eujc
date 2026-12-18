@@ -6,7 +6,7 @@
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' blob: https://audio.lnk-studio.com https:; connect-src 'self' https://lnk-studio.com https://dev.lnk-studio.com https://audio.lnk-studio.com https://challenges.cloudflare.com https://pvwtstuublcphlluonnx.supabase.co https://*.supabase.co https://cloudflareinsights.com; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' blob: https://audio.lnk-studio.com https://audio-dev.lnk-studio.com https:; connect-src 'self' https://lnk-studio.com https://dev.lnk-studio.com https://audio.lnk-studio.com https://audio-dev.lnk-studio.com https://challenges.cloudflare.com https://pvwtstuublcphlluonnx.supabase.co https://*.supabase.co https://cloudflareinsights.com; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
 
 /admin
   X-Robots-Tag: noindex, nofollow

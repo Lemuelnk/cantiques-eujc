@@ -14,10 +14,11 @@ Ce document rassemble l’architecture opérationnelle et la configuration **DEV
 | **PWA - Projet Cloudflare Pages** | `cantiques-eujc-dev` | `cantiques-eujc` |
 | **PWA - Domaine** | `https://dev-cantiques-eujc.lnk-studio.com` | `https://cantiques-eujc.lnk-studio.com` |
 | **Backend - Dépôt GitHub** | `Lemuelnk/lnk-studio` | `Lemuelnk/lnk-studio` |
-| **Backend - Projet Cloudflare Pages** | `lnk-studio-dev` (ou projet DEV dédié) | `lnk-studio` |
+| **Backend - Projet Cloudflare Pages** | `lnk-studio-dev` | `lnk-studio` |
 | **Backend - Domaine & API** | `https://dev.lnk-studio.com/api/cantiques-reports` | `https://lnk-studio.com/api/cantiques-reports` |
-| **Base Cloudflare D1 (binding)** | `REVIEWS_DB` -> base D1 DEV dédiée | `REVIEWS_DB` -> base D1 PROD dédiée |
-| **Stockage Audio R2 (binding & CDN)** | `AUDIO_BUCKET` -> `https://audio.lnk-studio.com` (préfixes `pending-reports/development/` & `cantiques/`) | `AUDIO_BUCKET` -> `https://audio.lnk-studio.com` (préfixes `pending-reports/production/` & `cantiques/`) |
+| **Base Cloudflare D1 (binding)** | `REVIEWS_DB` -> `lnk-studio-dev-db` | `REVIEWS_DB` -> `lnk-studio-prod-db` |
+| **Stockage Audio R2 public (`AUDIO_BUCKET`)** | `cantiques-audio-dev` -> `https://audio-dev.lnk-studio.com` | `cantiques-audio` -> `https://audio.lnk-studio.com` |
+| **Quarantaine Audio R2 (`PENDING_AUDIO_BUCKET`)** | `cantiques-audio-quarantine-dev` (privé, sans domaine public) | `cantiques-audio-quarantine` (privé) |
 | **Interface Admin** | `https://dev-cantiques-eujc.lnk-studio.com/admin/` | `https://cantiques-eujc.lnk-studio.com/admin/` |
 | **Android OTA (Supabase Storage)** | `pvwtstuublcphlluonnx.supabase.co` -> `cantiques-releases/dev/` | `pvwtstuublcphlluonnx.supabase.co` -> `cantiques-releases/prod/` |
 | **Indexation moteurs** | Bloquée automatiquement (`noindex, nofollow` sur branches non-`main` ou `VITE_APP_ENV=development`) | Autorisée (`sitemap.xml` + `robots.txt`) |
@@ -88,13 +89,13 @@ Dans **Cloudflare Dashboard -> Workers & Pages -> `<projet cantiques-eujc-dev ou
 - **CSP** autorisant explicitement :
   - `challenges.cloudflare.com` (Turnstile `script-src`, `frame-src`, `connect-src`)
   - `https://dev.lnk-studio.com` et `https://lnk-studio.com` (`connect-src` API signalements)
-  - `https://audio.lnk-studio.com` (`media-src` et `connect-src` pour streaming & cache hors ligne)
+  - `https://audio-dev.lnk-studio.com` et `https://audio.lnk-studio.com` (`media-src` et `connect-src` pour streaming & cache hors ligne)
   - `https://pvwtstuublcphlluonnx.supabase.co` (`connect-src` pour vérification de version Android APK)
   - `blob:` dans `media-src` et `img-src` (préécoute audio locale dans `/signaler` et rendu PNG Canvas).
 
 ---
 
-## 4. Configuration Backend (DEV & PROD `lnk-studio`)
+## 4. Configuration Backend (`lnk-studio-dev` & `lnk-studio`)
 
 ### 4.1 Endpoint unique & Routes Admin
 Le backend Cloudflare Pages Functions expose l’endpoint `/api/cantiques-reports` :
@@ -104,38 +105,36 @@ Le backend Cloudflare Pages Functions expose l’endpoint `/api/cantiques-report
 - **Admin (Bearer `REVIEW_ADMIN_TOKEN` ou Cloudflare Access JWT si activé)** :
   - `GET /api/cantiques-reports` : liste filtrée, compteurs et métadonnées audio (`audioUrl`, `audioR2Key`, `audioMeta`).
   - `PATCH /api/cantiques-reports?id=<uuid>` : édition des champs ou du statut.
-  - `DELETE /api/cantiques-reports?id=<uuid>` : suppression en D1 (+ suppression automatique de l’objet R2 uniquement s’il est dans `pending-reports/...`).
-  - `POST /api/cantiques-reports?action=audio_promote` : promeut un fichier audio de la quarantaine (`pending-reports/<env>/<reportId>.<ext>`) vers le catalogue public (`cantiques/<categoryId>/<hymnId>/<versionId>/<trackId>.<ext>`) après revalidation binaire R2 et met à jour la fiche D1.
+  - `DELETE /api/cantiques-reports?id=<uuid>` : suppression en D1 (+ suppression automatique de l’objet R2 en quarantaine).
+  - `POST /api/cantiques-reports?action=audio_promote` : promeut un fichier audio depuis la quarantaine (`PENDING_AUDIO_BUCKET`) vers le catalogue public (`AUDIO_BUCKET`, ex. `cantiques/<categoryId>/<hymnId>/<versionId>/<trackId>.<ext>`) après revalidation binaire R2 et met à jour la fiche D1.
   - `POST /api/cantiques-reports?action=apply` / `apply_direct` : crée une Pull Request sur le dépôt GitHub cible (`Lemuelnk/cantiques-eujc`, branche `main`) pour modifier `legacy-pwa/app/data/canonical/*.json`.
   - `POST /api/cantiques-reports?action=pr_merged_webhook` : authentifié par `X-Webhook-Secret` (`ADMIN_WEBHOOK_SECRET`), clôture les signalements liés à une PR fusionnée (`applied`).
 
 ### 4.2 Base D1 (`REVIEWS_DB`) & Migrations
-- Chaque projet Cloudflare Pages `lnk-studio` (DEV et PROD) doit lier sa propre base D1 renommée sur le binding **`REVIEWS_DB`**.
+- **DEV** : `REVIEWS_DB` -> `lnk-studio-dev-db`.
+- **PROD** : `REVIEWS_DB` -> `lnk-studio-prod-db`.
 - Exécuter les migrations D1 (dont `0005_cantiques_audio_melodie.sql` ajoutant `audio_url`, `audio_r2_key`, `audio_meta_json` sur `cantiques_reports`) sur **les deux bases** (DEV et PROD).
 
-### 4.3 Stockage Cloudflare R2 (`AUDIO_BUCKET`) & Transform Rule
-- **Quarantaine (`pending-reports/<env>/<reportId>.<ext>`)** :
+### 4.3 Stockage Cloudflare R2 (`AUDIO_BUCKET` & `PENDING_AUDIO_BUCKET`)
+- **Quarantaine (`PENDING_AUDIO_BUCKET`)** :
+  - Buckets dédiés privés (`cantiques-audio-quarantine-dev` en DEV, `cantiques-audio-quarantine` en PROD), sans domaine public.
   - Écrit uniquement après validation Turnstile, domaine autorisé, droits confirmés et signature binaire.
   - Métadonnées HTTP R2 : `Content-Type` maîtrisé, `Content-Disposition: attachment`, `Cache-Control: private, no-store`.
-- **Transform Rule Cloudflare obligatoire sur `audio.lnk-studio.com`** :
-  - Dans **Cloudflare Dashboard -> `lnk-studio.com` -> Rules -> Transform Rules -> Modify Response Header** :
-    - Nom : `Audio Quarantine nosniff`
-    - Condition : `(http.host eq "audio.lnk-studio.com" and starts_with(http.request.uri.path, "/pending-reports/"))`
-    - Action : **Set static** `X-Content-Type-Options` = `nosniff`.
-  - Cette règle complète R2 qui ne permet pas d’injecter arbitrairement `X-Content-Type-Options` dans `httpMetadata`.
-- **Publication (`cantiques/<categoryId>/<hymnId>/<versionId>/<trackId>.<ext>`)** :
+- **Publication (`AUDIO_BUCKET`)** :
+  - Buckets publics dédiés (`cantiques-audio-dev` -> `https://audio-dev.lnk-studio.com` en DEV, `cantiques-audio` -> `https://audio.lnk-studio.com` en PROD ; variable `AUDIO_PUBLIC_BASE_URL`).
   - Écrite par `?action=audio_promote` ou upload Admin direct avec `Content-Disposition: inline`, `Cache-Control: public, max-age=31536000, immutable`.
-  - L’objet source dans `pending-reports/...` n’est supprimé qu’après succès de l’écriture publique.
+  - L’objet source en quarantaine n’est supprimé qu’après succès de l’écriture publique.
 
-### 4.4 Variables et Secrets Cloudflare (`lnk-studio` DEV & PROD)
+### 4.4 Variables et Secrets Cloudflare (`lnk-studio-dev` & `lnk-studio`)
 Important : lors de la création ou du renommage d’un projet Cloudflare Pages, les secrets et liaisons D1/R2 ne sont pas transférés automatiquement, et tout ajout de variable/secret impose un **redéploiement** pour prendre effet.
 - **Plaintext** :
   - `APP_ENV` (`development` en DEV, `production` en PROD)
   - `CANTIQUES_ENV` (optionnel, ex. `development` / `production`)
+  - `AUDIO_PUBLIC_BASE_URL` (`https://audio-dev.lnk-studio.com` en DEV, `https://audio.lnk-studio.com` en PROD)
   - `GITHUB_OWNER` (`Lemuelnk`)
   - `GITHUB_REPO` (`cantiques-eujc` en DEV comme en PROD)
   - `GITHUB_BASE_BRANCH` (`main` en DEV comme en PROD)
-  - `ALLOWED_ORIGINS` (`https://dev-cantiques-eujc.lnk-studio.com,https://cantiques-eujc-dev.pages.dev,...` en DEV ; `https://cantiques-eujc.lnk-studio.com,https://cantiques-eujc.pages.dev` en PROD)
+  - `ALLOWED_ORIGINS` (`https://dev-cantiques-eujc.lnk-studio.com,https://cantiques-eujc-dev.pages.dev` en DEV ; `https://cantiques-eujc.lnk-studio.com,https://cantiques-eujc.pages.dev` en PROD)
   - `REQUIRE_CF_ACCESS` (`true` recommandé si Cloudflare Zero Trust protège `/admin` et l’API admin)
 - **Secrets** : `CANTIQUES_GITHUB_TOKEN`, `SITE_GITHUB_TOKEN`, `REVIEW_ADMIN_TOKEN`, `CANTIQUES_TURNSTILE_SECRET` (ou `TURNSTILE_SECRET`), `ADMIN_WEBHOOK_SECRET`, `IP_HASH_SALT`.
 

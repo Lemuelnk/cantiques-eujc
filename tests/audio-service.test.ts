@@ -50,6 +50,7 @@ function makeVersion(overrides: Partial<HymnVersion> = {}): HymnVersion {
 
 test('isAllowedAudioUrl permits HTTPS and localhost HTTP while rejecting unsafe protocols', () => {
   assert.equal(isAllowedAudioUrl('https://audio.lnk-studio.com/cantiques/test.mp3'), true);
+  assert.equal(isAllowedAudioUrl('https://audio-dev.lnk-studio.com/cantiques/test.mp3'), true);
   assert.equal(isAllowedAudioUrl('  https://cdn.example.com/audio.m4a  '), true);
   assert.equal(isAllowedAudioUrl('http://localhost:3000/sample.mp3'), true);
   assert.equal(isAllowedAudioUrl('http://127.0.0.1:8787/sample.mp3'), true);
