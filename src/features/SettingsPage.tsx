@@ -81,7 +81,7 @@ export function SettingsPage() {
   };
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 space-y-6">
+    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 space-y-6 2xl:max-w-[1600px] min-[2560px]:max-w-[1920px]">
       <div>
         <h1 className="font-display text-2xl font-bold text-[var(--text-primary)] sm:text-3xl">
           {t('settings.title')}
@@ -91,7 +91,7 @@ export function SettingsPage() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+      <div className="fold-split-2col grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
         <div className="space-y-6 lg:col-span-7">
 
       {/* Interface Language */}
@@ -104,7 +104,7 @@ export function SettingsPage() {
         </div>
         <p className="text-sm text-[var(--text-secondary)]">{t('settings.languageDesc')}</p>
 
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3" role="radiogroup" aria-label={t('settings.languageTitle')}>
+        <div className="grid grid-cols-1 gap-2 min-[320px]:grid-cols-2 sm:grid-cols-3" role="radiogroup" aria-label={t('settings.languageTitle')}>
           <button
             type="button"
             role="radio"

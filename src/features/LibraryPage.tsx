@@ -62,7 +62,7 @@ export function LibraryPage() {
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 space-y-6">
+    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 space-y-6 2xl:max-w-[1600px] min-[2560px]:max-w-[1920px]">
       <div>
         <h1 className="font-display text-2xl font-bold text-[var(--text-primary)] sm:text-3xl">
           {t('library.title')}
@@ -177,7 +177,7 @@ export function LibraryPage() {
             )}
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 min-[2560px]:grid-cols-5">
             {categories.map((cat) => {
               if (cat.status === 'planned') {
                 return (

@@ -58,9 +58,9 @@ export function AppShell({children}: {children: React.ReactNode}) {
       </a>
 
       {/* Top Header (compact on mobile to stay well within 15% sticky surface cap) */}
-      <header className="no-print sticky top-0 z-30 border-b border-[var(--border-soft)] bg-[var(--bg-translucent)] backdrop-blur-md pt-safe">
-        <div className="mx-auto flex h-13 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:h-16">
-          <Link to="/" className="flex min-w-0 items-center gap-2.5 whitespace-nowrap shrink-0">
+      <header className="no-print sticky top-0 z-30 border-b border-[var(--border-soft)] bg-[var(--bg-translucent)] backdrop-blur-md pt-safe px-safe">
+        <div className="chrome-header-bar mx-auto flex h-13 max-w-7xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6 lg:h-16 2xl:max-w-[1600px] min-[2560px]:max-w-[1920px]">
+          <Link to="/" className="flex min-w-0 items-center gap-2 whitespace-nowrap shrink sm:gap-2.5 sm:shrink-0">
             <img
               src={
                 effectiveTheme === 'dark'
@@ -70,12 +70,12 @@ export function AppShell({children}: {children: React.ReactNode}) {
               alt="EUJC"
               className="h-8 w-8 shrink-0 rounded-full object-contain lg:h-9 lg:w-9"
             />
-            <span className="font-display text-base font-bold tracking-tight text-[var(--text-primary)] sm:text-lg">
+            <span className="truncate font-display text-sm font-bold tracking-tight text-[var(--text-primary)] min-[340px]:text-base sm:text-lg">
               {t('app.name')}
             </span>
           </Link>
 
-          <nav className="hidden items-center gap-1 lg:flex" aria-label={t('nav.primaryAria')}>
+          <nav className="hidden items-center gap-0.5 md:flex lg:gap-1" aria-label={t('nav.primaryAria')}>
             {[
               {to: '/', label: t('nav.home')},
               {to: '/recherche', label: t('nav.search')},
@@ -94,9 +94,9 @@ export function AppShell({children}: {children: React.ReactNode}) {
                   key={item.to}
                   to={item.to}
                   aria-current={active ? 'page' : undefined}
-                  className={`relative inline-flex min-h-[42px] items-center rounded-lg px-3.5 py-2 text-sm transition whitespace-nowrap shrink-0 ${
+                  className={`relative inline-flex min-h-[42px] items-center rounded-lg px-2.5 py-2 text-[13px] transition whitespace-nowrap shrink-0 lg:px-3.5 lg:text-sm ${
                     active
-                      ? 'font-semibold text-[var(--accent-primary)] after:absolute after:inset-x-3 after:bottom-1 after:h-0.5 after:rounded-full after:bg-[var(--accent-primary)]'
+                      ? 'font-semibold text-[var(--accent-primary)] after:absolute after:inset-x-2.5 after:bottom-1 after:h-0.5 after:rounded-full after:bg-[var(--accent-primary)] lg:after:inset-x-3'
                       : 'font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-page-alt)] hover:text-[var(--text-primary)]'
                   }`}
                 >
@@ -110,7 +110,7 @@ export function AppShell({children}: {children: React.ReactNode}) {
             {hideNav && (
               <Link
                 to="/recherche"
-                className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-[var(--text-secondary)] transition hover:bg-[var(--bg-page-alt)] hover:text-[var(--text-primary)] lg:hidden"
+                className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-[var(--text-secondary)] transition hover:bg-[var(--bg-page-alt)] hover:text-[var(--text-primary)] md:hidden"
                 aria-label={t('home.searchAria')}
               >
                 <Search className="h-5 w-5" />
@@ -132,11 +132,11 @@ export function AppShell({children}: {children: React.ReactNode}) {
       {/* Offline or SW update notification strip (only visible when relevant) */}
       {(!isOnline || needRefresh) && (
         <div
-          className="no-print border-b border-[var(--border-soft)] bg-[var(--bg-page-alt)] px-4 py-2 text-xs"
+          className="no-print border-b border-[var(--border-soft)] bg-[var(--bg-page-alt)] py-2 text-xs px-safe"
           role="status"
           aria-live="polite"
         >
-          <div className="mx-auto flex max-w-7xl items-center justify-between gap-3">
+          <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 2xl:max-w-[1600px] min-[2560px]:max-w-[1920px]">
             {!isOnline ? (
               <div className="flex items-center gap-2 text-[var(--text-secondary)]">
                 <WifiOff className="h-4 w-4 shrink-0 text-[var(--accent-brass)]" />
@@ -175,23 +175,23 @@ export function AppShell({children}: {children: React.ReactNode}) {
       <main
         id="main-content"
         tabIndex={-1}
-        className={`flex-1 outline-none ${
+        className={`flex-1 outline-none px-safe ${
           hasMiniPlayer
             ? hideNav
-              ? 'pb-38 lg:pb-24'
-              : 'pb-36 lg:pb-24'
+              ? 'chrome-main-hymn chrome-main-nav-mini pb-38 lg:pb-24'
+              : 'chrome-main-nav-mini pb-36 md:pb-24'
             : hideNav
-              ? 'pb-24 lg:pb-10'
-              : 'pb-22 lg:pb-10'
+              ? 'chrome-main-hymn chrome-main-nav-plain pb-24 lg:pb-10'
+              : 'chrome-main-nav-plain pb-22 md:pb-10'
         }`}
       >
         {children}
       </main>
 
-      {/* Desktop Secondary Footer */}
+      {/* Desktop & Tablet Secondary Footer */}
       {!hideNav && (
-        <footer className="no-print hidden border-t border-[var(--border-soft)] bg-[var(--bg-page-alt)]/55 lg:block">
-          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-4 text-xs text-[var(--text-tertiary)]">
+        <footer className="no-print hidden border-t border-[var(--border-soft)] bg-[var(--bg-page-alt)]/55 px-safe md:block">
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-4 text-xs text-[var(--text-tertiary)] 2xl:max-w-[1600px] min-[2560px]:max-w-[1920px]">
             <div className="flex items-center gap-2">
               <span className="font-display font-semibold text-[var(--text-secondary)]">
                 {t('app.name')}
@@ -230,10 +230,10 @@ export function AppShell({children}: {children: React.ReactNode}) {
       {/* Mobile Bottom Tab Bar */}
       {!hideNav && (
         <nav
-          className="no-print fixed bottom-0 left-0 right-0 z-40 border-t border-[var(--border-soft)] bg-[var(--bg-translucent)] backdrop-blur-md lg:hidden"
+          className="no-print fixed bottom-0 left-0 right-0 z-40 border-t border-[var(--border-soft)] bg-[var(--bg-translucent)] backdrop-blur-md px-safe md:hidden"
           aria-label={t('nav.mobileAria')}
         >
-          <div className="mx-auto grid h-14 max-w-lg grid-cols-4 items-center pb-safe">
+          <div className="chrome-bottom-bar mx-auto grid h-14 max-w-lg grid-cols-4 items-center pb-safe">
             {[
               {to: '/', label: t('nav.home'), icon: Home},
               {to: '/recherche', label: t('nav.search'), icon: Search},
@@ -252,12 +252,12 @@ export function AppShell({children}: {children: React.ReactNode}) {
                   key={tab.to}
                   to={tab.to}
                   aria-current={active ? 'page' : undefined}
-                  className={`flex min-h-[44px] flex-col items-center justify-center gap-0.5 transition ${
+                  className={`flex min-h-[44px] min-w-0 flex-col items-center justify-center gap-0.5 px-0.5 transition ${
                     active ? 'text-[var(--accent-primary)]' : 'text-[var(--text-tertiary)]'
                   }`}
                 >
-                  <Icon className={`h-5 w-5 ${active ? 'stroke-[2.3]' : 'stroke-[1.8]'}`} />
-                  <span className={`text-[11px] leading-none ${active ? 'font-semibold' : 'font-medium'}`}>
+                  <Icon className={`h-5 w-5 shrink-0 ${active ? 'stroke-[2.3]' : 'stroke-[1.8]'}`} />
+                  <span className={`chrome-bottom-label max-w-full truncate text-[10px] leading-none min-[340px]:text-[11px] ${active ? 'font-semibold' : 'font-medium'}`}>
                     {tab.label}
                   </span>
                 </Link>
@@ -272,10 +272,14 @@ export function AppShell({children}: {children: React.ReactNode}) {
       {/* Non-blocking Toasts */}
       {toasts.length > 0 && (
         <div
-          className={`no-print pointer-events-none fixed left-0 right-0 z-50 flex flex-col items-center gap-2 px-4 ${
+          className={`no-print pointer-events-none fixed left-0 right-0 z-50 flex flex-col items-center gap-2 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] ${
             hasMiniPlayer
-              ? 'bottom-[calc(8rem+env(safe-area-inset-bottom))] lg:bottom-20'
-              : 'bottom-[calc(4.5rem+env(safe-area-inset-bottom))] lg:bottom-6'
+              ? hideNav
+                ? 'chrome-toast-hymn chrome-toast-nav-mini bottom-[calc(8rem+env(safe-area-inset-bottom))] lg:bottom-20'
+                : 'chrome-toast-nav-mini bottom-[calc(8rem+env(safe-area-inset-bottom))] md:bottom-20'
+              : hideNav
+                ? 'chrome-toast-hymn chrome-toast-nav-plain bottom-[calc(4.5rem+env(safe-area-inset-bottom))] lg:bottom-6'
+                : 'chrome-toast-nav-plain bottom-[calc(4.5rem+env(safe-area-inset-bottom))] md:bottom-6'
           }`}
           aria-live="polite"
         >

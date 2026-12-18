@@ -1159,7 +1159,7 @@ export function ReportPage() {
                 {groupedOptions.length > 1 && (
                   <p className="text-xs font-semibold text-[var(--text-secondary)]">{grp.title}</p>
                 )}
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                <div className="grid grid-cols-1 gap-2 min-[320px]:grid-cols-2 sm:grid-cols-3">
                   {grp.options.map((opt) => {
                     const active = selectedType === opt.id;
                     return (

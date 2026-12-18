@@ -145,10 +145,10 @@ export function SearchPage() {
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8 lg:items-start">
-        {/* Left Sticky Workspace Sidebar on Desktop */}
-        <aside className="space-y-4 lg:col-span-4 lg:sticky lg:top-22">
+    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 2xl:max-w-[1600px] min-[2560px]:max-w-[1920px]">
+      <div className="fold-split-2col grid grid-cols-1 gap-6 md:grid-cols-12 md:gap-6 md:items-start lg:gap-8">
+        {/* Left Sticky Workspace Sidebar on Tablet & Desktop */}
+        <aside className="space-y-4 md:col-span-4 md:sticky md:top-20 lg:top-22">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h1 className="font-display text-2xl font-bold text-[var(--text-primary)] sm:text-3xl">
               {t('search.title')}
@@ -157,7 +157,7 @@ export function SearchPage() {
               type="button"
               aria-expanded={showFilters}
               onClick={() => setShowFilters((s) => !s)}
-              className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl border px-3.5 text-sm font-medium transition lg:hidden ${
+              className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl border px-3.5 text-sm font-medium transition md:hidden ${
                 showFilters || domain || category
                   ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]'
                   : 'border-[var(--border-soft)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
@@ -198,9 +198,9 @@ export function SearchPage() {
           </div>
 
           {/* Mode Switcher with Exact Counts */}
-          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between lg:flex-col lg:items-stretch">
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between md:flex-col md:items-stretch">
             <div
-              className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-0.5 lg:flex-wrap lg:overflow-visible"
+              className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-0.5 md:flex-wrap md:overflow-visible"
               role="group"
               aria-label={t('search.title')}
             >
@@ -216,7 +216,7 @@ export function SearchPage() {
                     type="button"
                     aria-pressed={active}
                     onClick={() => setMode(tab.id)}
-                    className={`inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-xl border px-3.5 text-sm font-medium transition whitespace-nowrap lg:flex-1 ${
+                    className={`inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-xl border px-3.5 text-sm font-medium transition whitespace-nowrap md:flex-1 ${
                       active
                         ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] font-semibold text-[var(--text-inverse)]'
                         : 'border-[var(--border-soft)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
@@ -229,9 +229,9 @@ export function SearchPage() {
               })}
             </div>
 
-            {/* 1-tap Language Switcher (grid on desktop sidebar, horizontal scroll on mobile) */}
+            {/* 1-tap Language Switcher (grid on tablet/desktop sidebar, horizontal scroll on mobile) */}
             <div
-              className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5 lg:grid lg:grid-cols-2 lg:overflow-visible"
+              className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5 md:grid md:grid-cols-2 md:overflow-visible"
               role="group"
               aria-label={t('search.langAllFull')}
             >
@@ -256,10 +256,10 @@ export function SearchPage() {
             </div>
           </div>
 
-          {/* Combinable Collection Filters (collapsible on mobile, always accessible on desktop) */}
+          {/* Combinable Collection Filters (collapsible on mobile, always accessible on tablet/desktop) */}
           <div
-            className={`grid-cols-1 gap-3 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-4 sm:grid-cols-2 lg:grid-cols-1 ${
-              showFilters ? 'grid' : 'hidden lg:grid'
+            className={`grid-cols-1 gap-3 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-4 sm:grid-cols-2 md:grid-cols-1 ${
+              showFilters ? 'grid' : 'hidden md:grid'
             }`}
           >
             <div className="min-w-0">
@@ -325,7 +325,7 @@ export function SearchPage() {
         </aside>
 
         {/* Right Results Pane */}
-        <section className="min-w-0 lg:col-span-8">
+        <section className="min-w-0 md:col-span-8">
           {searchLoading ? (
             <div className="rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-8 text-center text-sm text-[var(--text-secondary)]">
               {t('search.loadingIndex')}
@@ -396,7 +396,7 @@ export function SearchPage() {
                 })}
               </p>
 
-              <div className="divide-y divide-[var(--border-soft)] overflow-hidden rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] shadow-[var(--shadow-soft)] xl:grid xl:grid-cols-2 xl:gap-3 xl:divide-y-0 xl:overflow-visible xl:rounded-none xl:border-0 xl:bg-transparent xl:shadow-none">
+              <div className="divide-y divide-[var(--border-soft)] overflow-hidden rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] shadow-[var(--shadow-soft)] lg:grid lg:grid-cols-2 lg:gap-3 lg:divide-y-0 lg:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent lg:shadow-none 2xl:grid-cols-3">
                 {results.slice(0, visibleLimit).map((item) => {
                   const targetCat =
                     category && item.categories.includes(category)
@@ -428,7 +428,7 @@ export function SearchPage() {
                     <Link
                       key={item.id}
                       to={linkTarget}
-                      className="flex min-h-[68px] items-center justify-between gap-4 px-4 py-3.5 transition hover:bg-[var(--bg-page-alt)] sm:px-5 xl:rounded-2xl xl:border xl:border-[var(--border-soft)] xl:bg-[var(--bg-elevated)] xl:shadow-[var(--shadow-soft)] xl:hover:border-[var(--border-strong)]"
+                      className="flex min-h-[68px] items-center justify-between gap-4 px-4 py-3.5 transition hover:bg-[var(--bg-page-alt)] sm:px-5 lg:rounded-2xl lg:border lg:border-[var(--border-soft)] lg:bg-[var(--bg-elevated)] lg:shadow-[var(--shadow-soft)] lg:hover:border-[var(--border-strong)]"
                     >
                       <div className="min-w-0 flex-1 space-y-1">
                         <div className="flex flex-wrap items-baseline gap-2">

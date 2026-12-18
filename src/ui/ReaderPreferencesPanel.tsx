@@ -49,7 +49,7 @@ export function ReaderPreferencesPanel({
         <p className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-[var(--text-tertiary)]">
           {t('prefs.appearance')}
         </p>
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-1 gap-2 min-[320px]:grid-cols-3">
           {themeOptions.map((opt) => {
             const Icon = opt.icon;
             const active = preferences.theme === opt.id;
@@ -83,7 +83,7 @@ export function ReaderPreferencesPanel({
             {Math.round(preferences.textScale * 100)} %
           </span>
         </div>
-        <div className="grid grid-cols-4 gap-1.5 sm:gap-2">
+        <div className="grid grid-cols-2 gap-1.5 min-[320px]:grid-cols-4 sm:gap-2">
           {scaleOptions.map((opt) => {
             const active = preferences.textScale === opt.value;
             return (
@@ -116,7 +116,7 @@ export function ReaderPreferencesPanel({
         <p className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-[var(--text-tertiary)]">
           {t('prefs.fontTitle')}
         </p>
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-1 gap-2 min-[320px]:grid-cols-2">
           {fontOptions.map((opt) => {
             const active = preferences.font === opt.id;
             return (

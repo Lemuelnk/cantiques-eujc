@@ -47,7 +47,7 @@ function AdminPWAInstallButton({compact = false}: {compact?: boolean}) {
       {showIOSGuide && (
         <ModalPortal>
           <div
-            className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4"
+            className="fold-span-modal fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4"
             onClick={(e) => {
               if (e.target === e.currentTarget) closeIOSGuide();
             }}
@@ -64,7 +64,7 @@ function AdminPWAInstallButton({compact = false}: {compact?: boolean}) {
               ref={dialogRef}
               tabIndex={-1}
               style={sheetStyle}
-              className="relative z-10 w-full max-w-md rounded-t-3xl border border-[var(--border-soft)] bg-[var(--bg-sheet)] p-5 shadow-xl outline-none sm:rounded-2xl sm:p-6"
+              className="relative z-10 w-full max-w-md rounded-t-3xl border border-[var(--border-soft)] bg-[var(--bg-sheet)] px-5 pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-xl outline-none sm:rounded-2xl sm:p-6"
             >
             <div
               {...dragZoneProps}
@@ -141,8 +141,8 @@ export function AdminShell({children}: {children: React.ReactNode}) {
 
   return (
     <div className="min-h-dvh flex flex-col bg-[var(--bg-page)] text-[var(--text-primary)]">
-      <header className="sticky top-0 z-30 border-b border-[var(--border-soft)] bg-[var(--bg-translucent)] backdrop-blur-md pt-safe">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+      <header className="sticky top-0 z-30 border-b border-[var(--border-soft)] bg-[var(--bg-translucent)] backdrop-blur-md pt-safe px-safe">
+        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-3 sm:gap-3 sm:px-6 2xl:max-w-[1600px] min-[2560px]:max-w-[1920px]">
           <div className="flex min-w-0 items-center gap-2.5">
             <img
               src="/admin-favicon.svg"
@@ -187,22 +187,22 @@ export function AdminShell({children}: {children: React.ReactNode}) {
 
       {!isOnline && (
         <div
-          className="border-b border-[var(--border-soft)] bg-[var(--bg-page-alt)] px-4 py-2 text-xs"
+          className="border-b border-[var(--border-soft)] bg-[var(--bg-page-alt)] py-2 text-xs px-safe"
           role="status"
           aria-live="polite"
         >
-          <div className="mx-auto flex max-w-6xl items-center gap-2 text-[var(--text-secondary)]">
+          <div className="mx-auto flex max-w-7xl items-center gap-2 px-4 text-[var(--text-secondary)] sm:px-6 2xl:max-w-[1600px] min-[2560px]:max-w-[1920px]">
             <WifiOff className="h-4 w-4 shrink-0 text-[var(--accent-brass)]" />
             <span>Hors ligne : la connexion réseau est requise pour modérer les signalements.</span>
           </div>
         </div>
       )}
 
-      <main className="flex-1 pb-10">{children}</main>
+      <main className="flex-1 pb-10 px-safe">{children}</main>
 
       {toasts.length > 0 && (
         <div
-          className="pointer-events-none fixed bottom-5 left-0 right-0 z-50 flex flex-col items-center gap-2 px-4"
+          className="pointer-events-none fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-0 right-0 z-50 flex flex-col items-center gap-2 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))]"
           aria-live="polite"
         >
           {toasts.map((toast) => (

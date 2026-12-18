@@ -10,6 +10,7 @@ interface TurnstileInstance {
     options: {
       sitekey: string;
       theme?: 'light' | 'dark' | 'auto';
+      size?: 'normal' | 'compact' | 'flexible';
       language?: string;
       callback: (token: string) => void;
       'expired-callback'?: () => void;
@@ -93,6 +94,18 @@ export function TurnstileWidget({
   const onStatusRef = useRef(onStatusChange);
   const [status, setStatus] = useState<TurnstileStatus>('loading');
   const [retryCount, setRetryCount] = useState(0);
+  const [widgetSize, setWidgetSize] = useState<'normal' | 'compact'>(() =>
+    typeof window !== 'undefined' && window.innerWidth < 360 ? 'compact' : 'normal',
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(max-width: 359px)');
+    const syncSize = () => setWidgetSize(mq.matches ? 'compact' : 'normal');
+    syncSize();
+    mq.addEventListener('change', syncSize);
+    return () => mq.removeEventListener('change', syncSize);
+  }, []);
 
   onTokenRef.current = onTokenChange;
   onStatusRef.current = onStatusChange;
@@ -136,6 +149,7 @@ export function TurnstileWidget({
         const widgetId = window.turnstile.render(containerRef.current, {
           sitekey: TURNSTILE_SITE_KEY,
           theme,
+          size: widgetSize,
           language: 'fr',
           callback: (token: string) => {
             if (!active) return;
@@ -177,7 +191,7 @@ export function TurnstileWidget({
       }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [theme, retryCount]);
+  }, [theme, widgetSize, retryCount]);
 
   useEffect(() => {
     if (resetSignal === 0) return;
@@ -195,8 +209,8 @@ export function TurnstileWidget({
 
   return (
     <div className="space-y-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-page)] p-3">
-      <div className="flex items-center justify-between gap-2 text-xs">
-        <span className="flex items-center gap-1.5 font-semibold text-[var(--text-secondary)]">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span className="flex min-w-0 items-center gap-1.5 font-semibold text-[var(--text-secondary)]">
           {status === 'verified' ? (
             <>
               <ShieldCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
@@ -229,7 +243,7 @@ export function TurnstileWidget({
         )}
       </div>
 
-      <div ref={containerRef} className="min-h-[65px] overflow-x-auto" />
+      <div ref={containerRef} className="flex min-h-[65px] justify-center overflow-x-auto min-[360px]:justify-start" />
     </div>
   );
 }

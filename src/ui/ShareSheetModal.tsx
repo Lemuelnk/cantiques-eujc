@@ -168,7 +168,7 @@ export function ShareSheetModal({
   return (
     <ModalPortal>
       <div
-        className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4"
+        className="fold-span-modal fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4"
         onClick={(e) => {
           if (e.target === e.currentTarget) onClose();
         }}
@@ -262,7 +262,7 @@ export function ShareSheetModal({
             </div>
 
             {/* Theme swatches */}
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <div className="grid grid-cols-1 gap-2 min-[320px]:grid-cols-2 sm:grid-cols-4">
               {SHARE_THEMES.map((theme) => {
                 const active = themeId === theme.id;
                 const ThemeIcon = THEME_ICON_MAP[theme.id] || Sun;
@@ -351,24 +351,24 @@ export function ShareSheetModal({
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-2.5 border-t border-[var(--border-soft)] px-4 py-3.5 sm:gap-3 sm:px-6 sm:py-4">
+        <div className="grid grid-cols-2 gap-2 border-t border-[var(--border-soft)] px-4 pt-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] sm:gap-3 sm:px-6 sm:py-4">
           <button
             type="button"
             disabled={rendering}
             onClick={handleDownloadImage}
-            className="flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page-alt)] px-3 text-xs font-semibold text-[var(--text-primary)] transition hover:bg-[var(--bg-elevated)] disabled:opacity-50 sm:gap-2 sm:px-4 sm:text-sm"
+            className="flex min-h-[46px] min-w-0 items-center justify-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page-alt)] px-2.5 text-xs font-semibold text-[var(--text-primary)] transition hover:bg-[var(--bg-elevated)] disabled:opacity-50 sm:gap-2 sm:px-4 sm:text-sm"
           >
             <Download className="h-4 w-4 shrink-0" />
-            <span>{t('share.download')}</span>
+            <span className="truncate">{t('share.download')}</span>
           </button>
           <button
             type="button"
             disabled={rendering}
             onClick={handleNativeShareImage}
-            className="flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-3 text-xs font-semibold text-[var(--text-inverse)] transition hover:bg-[var(--accent-primary-hover)] disabled:opacity-50 sm:gap-2 sm:px-4 sm:text-sm"
+            className="flex min-h-[46px] min-w-0 items-center justify-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-2.5 text-xs font-semibold text-[var(--text-inverse)] transition hover:bg-[var(--accent-primary-hover)] disabled:opacity-50 sm:gap-2 sm:px-4 sm:text-sm"
           >
             <Share2 className="h-4 w-4 shrink-0" />
-            <span>{t('share.shareButton')}</span>
+            <span className="truncate">{t('share.shareButton')}</span>
           </button>
         </div>
         </div>

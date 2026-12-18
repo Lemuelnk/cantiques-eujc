@@ -125,7 +125,7 @@ export function HomePage() {
   );
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 sm:py-10 space-y-8 sm:space-y-10">
+    <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 sm:py-10 space-y-8 sm:space-y-10 2xl:max-w-[1600px] min-[2560px]:max-w-[1920px]">
       {/* Editorial Hero & Instant Search (12-col split on desktop) */}
       <section className="rounded-3xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-4 shadow-[var(--shadow-card)] sm:p-8 lg:p-10">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8 lg:items-start">
@@ -216,7 +216,7 @@ export function HomePage() {
                           count: formatCount(uiLanguage, instantMatches.length),
                         })}
                       </p>
-                      <div className="divide-y divide-[var(--border-soft)] lg:grid lg:grid-cols-2 lg:gap-px lg:divide-y-0 lg:bg-[var(--border-soft)]">
+                      <div className="divide-y divide-[var(--border-soft)] md:grid md:grid-cols-2 md:gap-px md:divide-y-0 md:bg-[var(--border-soft)]">
                         {instantMatches.slice(0, 6).map((item) => {
                           const matchedVersion = resolveSearchMatchVersion(item, query);
                           const displayTitle = matchedVersion?.title || item.title;
@@ -409,7 +409,7 @@ export function HomePage() {
           </div>
 
           {recentEntries.length > 0 ? (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
               {recentEntries.map(({ref, item}) => {
                 const targetCat = ref.category || item.primaryCategory;
                 return (
@@ -447,7 +447,7 @@ export function HomePage() {
               })}
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
               {starterCategories.map((cat) => (
                 <Link
                   key={cat.id}

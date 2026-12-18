@@ -105,7 +105,7 @@ export function CategoryPage({categoryId}: {categoryId: string}) {
   }, [categoryId, displayTitle, hymns.length]);
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 space-y-6">
+    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 space-y-6 2xl:max-w-[1600px] min-[2560px]:max-w-[1920px]">
       {/* Header */}
       <div className="flex min-w-0 items-start gap-3">
         <Link
@@ -203,7 +203,7 @@ export function CategoryPage({categoryId}: {categoryId: string}) {
           {t('category.emptyFilter')}
         </div>
       ) : (
-        <div className="divide-y divide-[var(--border-soft)] overflow-hidden rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] shadow-[var(--shadow-soft)] lg:grid lg:grid-cols-2 lg:gap-3 lg:divide-y-0 lg:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent lg:shadow-none">
+        <div className="divide-y divide-[var(--border-soft)] overflow-hidden rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] shadow-[var(--shadow-soft)] md:grid md:grid-cols-2 md:gap-3 md:divide-y-0 md:overflow-visible md:rounded-none md:border-0 md:bg-transparent md:shadow-none xl:grid-cols-3 min-[2560px]:grid-cols-4">
           {filteredHymns.map((h) => {
             const primary = h.versions?.[0];
             const baseTitle = primary?.title || h.title;
@@ -259,7 +259,7 @@ export function CategoryPage({categoryId}: {categoryId: string}) {
             return (
               <div
                 key={h.id}
-                className="flex min-h-[68px] items-center gap-1 pr-1.5 transition hover:bg-[var(--bg-page-alt)] sm:gap-2 sm:pr-2 lg:rounded-2xl lg:border lg:border-[var(--border-soft)] lg:bg-[var(--bg-elevated)] lg:shadow-[var(--shadow-soft)] lg:hover:border-[var(--border-strong)]"
+                className="flex min-h-[68px] items-center gap-1 pr-1.5 transition hover:bg-[var(--bg-page-alt)] sm:gap-2 sm:pr-2 md:rounded-2xl md:border md:border-[var(--border-soft)] md:bg-[var(--bg-elevated)] md:shadow-[var(--shadow-soft)] md:hover:border-[var(--border-strong)]"
               >
                 <Link
                   to={targetUrl}

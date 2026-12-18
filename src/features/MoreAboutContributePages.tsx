@@ -69,7 +69,7 @@ export function MorePage() {
   ];
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 space-y-6">
+    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 space-y-6 2xl:max-w-[1600px] min-[2560px]:max-w-[1920px]">
       <div>
         <h1 className="font-display text-2xl font-bold text-[var(--text-primary)] sm:text-3xl">
           {t('more.title')}
@@ -110,7 +110,7 @@ export function AboutPage() {
   const {stats, effectiveTheme, uiLanguage, t} = useApp();
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 space-y-6">
+    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 space-y-6 2xl:max-w-[1600px] min-[2560px]:max-w-[1920px]">
       <div className="rounded-3xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-8 text-center shadow-[var(--shadow-card)] space-y-4">
         <img
           src={
@@ -135,7 +135,7 @@ export function AboutPage() {
       </div>
 
       {stats && (
-        <div className="grid grid-cols-3 gap-2 sm:gap-3">
+        <div className="grid grid-cols-1 gap-2 min-[320px]:grid-cols-3 sm:gap-3">
           <div className="rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-3 text-center sm:p-5">
             <p className="font-display text-xl font-bold tabular-nums text-[var(--accent-primary)] sm:text-2xl">
               {formatCount(uiLanguage, stats.uniqueHymns)}
@@ -298,7 +298,7 @@ export function ContributePage() {
   ];
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 space-y-8">
+    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 space-y-8 2xl:max-w-[1600px] min-[2560px]:max-w-[1920px]">
       <div className="space-y-2">
         <h1 className="font-display text-2xl font-bold text-[var(--text-primary)] sm:text-3xl">
           {t('contribute.title')}

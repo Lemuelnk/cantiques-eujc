@@ -264,7 +264,7 @@ export function HymnPage({
   let verseCounter = 0;
 
   return (
-    <div className="mx-auto max-w-3xl px-3 py-4 sm:px-6 sm:py-6 lg:max-w-6xl">
+    <div className="mx-auto max-w-3xl px-3 py-4 sm:px-6 sm:py-6 lg:max-w-7xl 2xl:max-w-[1600px] min-[2560px]:max-w-[1920px]">
       {/* Compact Reading Action Bar */}
       <div className="no-print mb-4 flex items-center justify-between gap-2 border-b border-[var(--border-soft)] pb-2.5 sm:mb-6 sm:pb-3">
         <Link
@@ -345,7 +345,7 @@ export function HymnPage({
         </div>
       </div>
 
-      <div className="lg:grid lg:grid-cols-12 lg:items-start lg:gap-8">
+      <div className="fold-split-2col lg:grid lg:grid-cols-12 lg:items-start lg:gap-8">
         <div className="min-w-0 lg:col-span-8">
           {/* Editorial Reading Canvas */}
           <article className="mx-auto max-w-2xl rounded-3xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] px-4 py-6 shadow-[var(--shadow-card)] sm:px-10 sm:py-10">
@@ -568,7 +568,7 @@ export function HymnPage({
         </div>
 
         {/* Desktop Sticky Reading Rail */}
-        <aside className="no-print hidden lg:col-span-4 lg:sticky lg:top-22 lg:flex lg:flex-col lg:gap-4">
+        <aside className="fold-rail-pane no-print hidden lg:col-span-4 lg:sticky lg:top-22 lg:flex lg:flex-col lg:gap-4">
           <div className="rounded-3xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-5 shadow-[var(--shadow-soft)] space-y-3">
             <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-tertiary)]">
               {t('hymn.desktopRailActions')}
@@ -664,10 +664,10 @@ export function HymnPage({
 
       {/* Mobile Docked Thumb-Zone Worship Bar */}
       <nav
-        className="no-print fixed bottom-0 left-0 right-0 z-40 border-t border-[var(--border-soft)] bg-[var(--bg-translucent)] backdrop-blur-md lg:hidden"
+        className="no-print fixed bottom-0 left-0 right-0 z-40 border-t border-[var(--border-soft)] bg-[var(--bg-translucent)] backdrop-blur-md px-safe lg:hidden"
         aria-label={t('nav.mobileAria')}
       >
-        <div className="mx-auto grid h-14 max-w-lg grid-cols-5 items-center pb-safe">
+        <div className="chrome-bottom-bar fold-worship-bar mx-auto grid h-14 max-w-lg grid-cols-5 items-center pb-safe md:max-w-2xl">
           <button
             type="button"
             disabled={!prevHymn}
@@ -679,10 +679,12 @@ export function HymnPage({
               });
             }}
             aria-label={t('hymn.prevAria')}
-            className="flex min-h-[44px] flex-col items-center justify-center gap-0.5 text-[var(--text-secondary)] disabled:opacity-30"
+            className="flex min-h-[44px] min-w-0 flex-col items-center justify-center gap-0.5 px-0.5 text-[var(--text-secondary)] disabled:opacity-30"
           >
-            <ArrowLeft className="h-5 w-5" />
-            <span className="text-[10px] font-medium leading-none">{t('hymn.prev')}</span>
+            <ArrowLeft className="h-5 w-5 shrink-0" />
+            <span className="chrome-bottom-label max-w-full truncate text-[9px] font-medium leading-none min-[340px]:text-[10px]">
+              {t('hymn.prev')}
+            </span>
           </button>
 
           <button
@@ -693,32 +695,38 @@ export function HymnPage({
               showToast(added ? t('hymn.favAddedToast') : t('hymn.favRemovedToast'), added ? 'success' : 'info');
             }}
             aria-label={fav ? t('hymn.favRemove') : t('hymn.favAdd')}
-            className={`flex min-h-[44px] flex-col items-center justify-center gap-0.5 ${
+            className={`flex min-h-[44px] min-w-0 flex-col items-center justify-center gap-0.5 px-0.5 ${
               fav ? 'text-[var(--accent-brass)]' : 'text-[var(--text-secondary)]'
             }`}
           >
-            <Heart className={`h-5 w-5 ${fav ? 'fill-[var(--accent-brass)]' : ''}`} />
-            <span className="text-[10px] font-medium leading-none">{t('hymn.favorite')}</span>
+            <Heart className={`h-5 w-5 shrink-0 ${fav ? 'fill-[var(--accent-brass)]' : ''}`} />
+            <span className="chrome-bottom-label max-w-full truncate text-[9px] font-medium leading-none min-[340px]:text-[10px]">
+              {t('hymn.favorite')}
+            </span>
           </button>
 
           <button
             type="button"
             onClick={() => setShowShare(true)}
             aria-label={t('hymn.share')}
-            className="flex min-h-[44px] flex-col items-center justify-center gap-0.5 text-[var(--text-secondary)]"
+            className="flex min-h-[44px] min-w-0 flex-col items-center justify-center gap-0.5 px-0.5 text-[var(--text-secondary)]"
           >
-            <Share2 className="h-5 w-5" />
-            <span className="text-[10px] font-medium leading-none">{t('hymn.share')}</span>
+            <Share2 className="h-5 w-5 shrink-0" />
+            <span className="chrome-bottom-label max-w-full truncate text-[9px] font-medium leading-none min-[340px]:text-[10px]">
+              {t('hymn.share')}
+            </span>
           </button>
 
           <button
             type="button"
             onClick={() => setShowSettings(true)}
             aria-label={t('prefs.sheetTitle')}
-            className="flex min-h-[44px] flex-col items-center justify-center gap-0.5 text-[var(--text-secondary)]"
+            className="flex min-h-[44px] min-w-0 flex-col items-center justify-center gap-0.5 px-0.5 text-[var(--text-secondary)]"
           >
-            <SlidersHorizontal className="h-5 w-5" />
-            <span className="text-[10px] font-medium leading-none">{t('hymn.comfort')}</span>
+            <SlidersHorizontal className="h-5 w-5 shrink-0" />
+            <span className="chrome-bottom-label max-w-full truncate text-[9px] font-medium leading-none min-[340px]:text-[10px]">
+              {t('hymn.comfort')}
+            </span>
           </button>
 
           <button
@@ -732,10 +740,12 @@ export function HymnPage({
               });
             }}
             aria-label={t('hymn.nextAria')}
-            className="flex min-h-[44px] flex-col items-center justify-center gap-0.5 text-[var(--text-secondary)] disabled:opacity-30"
+            className="flex min-h-[44px] min-w-0 flex-col items-center justify-center gap-0.5 px-0.5 text-[var(--text-secondary)] disabled:opacity-30"
           >
-            <ArrowRight className="h-5 w-5" />
-            <span className="text-[10px] font-medium leading-none">{t('hymn.next')}</span>
+            <ArrowRight className="h-5 w-5 shrink-0" />
+            <span className="chrome-bottom-label max-w-full truncate text-[9px] font-medium leading-none min-[340px]:text-[10px]">
+              {t('hymn.next')}
+            </span>
           </button>
         </div>
       </nav>

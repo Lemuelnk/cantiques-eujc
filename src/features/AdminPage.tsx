@@ -993,7 +993,7 @@ export function AdminPage() {
   const activePrNumber = selectedReport?.prNumber ?? selectedReport?.pr_number;
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 space-y-6">
+    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 space-y-6 2xl:max-w-[1600px] min-[2560px]:max-w-[1920px]">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -1267,7 +1267,7 @@ export function AdminPage() {
           </div>
 
           {/* Filters Bar */}
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-4">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-4">
             <div className="relative sm:col-span-2">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-tertiary)]" />
               <input
@@ -1292,7 +1292,7 @@ export function AdminPage() {
                 </option>
               ))}
             </select>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 gap-2 min-[340px]:grid-cols-2">
               <select
                 value={scopeFilter}
                 onChange={(e) => setScopeFilter(e.target.value)}
@@ -1325,7 +1325,7 @@ export function AdminPage() {
           )}
 
           {/* Master / Detail Layout */}
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+          <div className="fold-split-2col grid grid-cols-1 gap-5 lg:grid-cols-12">
             {/* List */}
             <div className="lg:col-span-5 space-y-2.5">
               {loadingList && reports.length === 0 ? (

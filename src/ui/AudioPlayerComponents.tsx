@@ -140,12 +140,12 @@ export function HymnAudioPlayerCard({
   return (
     <section
       aria-label={t('audio.sectionTitle')}
-      className={`my-5 rounded-2xl border bg-[var(--bg-page-alt)] p-3.5 transition-colors sm:p-4 ${
+      className={`my-5 rounded-2xl border bg-[var(--bg-page-alt)] p-3 transition-colors sm:p-4 ${
         isPlayingThis ? 'border-[var(--accent-teal)]/50' : 'border-[var(--border-soft)]'
       }`}
     >
       {/* Header row: clean unboxed typography */}
-      <div className="mb-3 flex items-center justify-between gap-2">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2 text-[var(--accent-teal)]">
           <Headphones className="h-4 w-4 shrink-0" />
           <span className="truncate text-xs font-semibold tracking-wide">
@@ -153,7 +153,7 @@ export function HymnAudioPlayerCard({
           </span>
         </div>
 
-        <div className="flex shrink-0 items-center gap-3 text-xs">
+        <div className="flex shrink-0 items-center gap-2 text-xs sm:gap-3">
           {isOffline && (
             <span className="inline-flex items-center gap-1 font-medium text-[var(--accent-teal)]">
               <CloudCheck className="h-3.5 w-3.5 shrink-0" />
@@ -236,7 +236,7 @@ export function HymnAudioPlayerCard({
       )}
 
       {/* Main controls */}
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2 sm:gap-3">
         <button
           type="button"
           onClick={() => {
@@ -247,7 +247,7 @@ export function HymnAudioPlayerCard({
             }
           }}
           aria-label={t(isPlayingThis ? 'audio.pause' : 'audio.play')}
-          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[var(--accent-primary)] text-[var(--text-inverse)] shadow-sm transition hover:bg-[var(--accent-primary-hover)] active:scale-95"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--accent-primary)] text-[var(--text-inverse)] shadow-sm transition hover:bg-[var(--accent-primary-hover)] active:scale-95 sm:h-12 sm:w-12"
         >
           {isBufferingThis && !isPlayingThis ? (
             <Loader2 className="h-5 w-5 animate-spin" />
@@ -322,7 +322,7 @@ export function HymnAudioPlayerCard({
                 ? t('audio.downloading')
                 : t(isOffline ? 'audio.removeOffline' : 'audio.downloadOffline')
             }
-            className={`flex min-h-[48px] min-w-[48px] shrink-0 flex-col items-center justify-center rounded-xl transition hover:bg-[var(--bg-elevated)] ${
+            className={`flex min-h-[44px] min-w-[44px] shrink-0 flex-col items-center justify-center rounded-xl transition hover:bg-[var(--bg-elevated)] sm:min-h-[48px] sm:min-w-[48px] ${
               isOffline ? 'text-[var(--accent-teal)]' : 'text-[var(--text-secondary)]'
             }`}
           >
@@ -429,10 +429,13 @@ export function MiniAudioPlayerBar() {
   )}${
     trackContext.languageCode ? `?lang=${encodeURIComponent(trackContext.languageCode)}` : ''
   }`;
+  const isHymnRoute = pathname.startsWith('/cantique/');
   return (
     <aside
       aria-label={t('audio.nowPlaying')}
-      className="no-print fixed bottom-[calc(3.5rem+env(safe-area-inset-bottom))] left-0 right-0 z-40 border-t border-[var(--border-soft)] bg-[var(--bg-elevated)]/95 backdrop-blur-md shadow-[0_-4px_20px_rgba(16,23,38,0.08)] lg:bottom-0"
+      className={`chrome-mini-player ${
+        isHymnRoute ? 'chrome-mini-player-hymn lg:bottom-0' : 'chrome-mini-player-nav md:bottom-0'
+      } no-print fixed bottom-[calc(3.5rem+env(safe-area-inset-bottom))] left-0 right-0 z-40 border-t border-[var(--border-soft)] bg-[var(--bg-elevated)]/95 backdrop-blur-md shadow-[0_-4px_20px_rgba(16,23,38,0.08)] px-safe`}
     >
       <div className="h-[2px] w-full bg-[var(--bg-page-alt)]">
         <div
@@ -441,7 +444,7 @@ export function MiniAudioPlayerBar() {
         />
       </div>
 
-      <div className="mx-auto flex h-13 max-w-7xl items-center gap-2.5 px-3 sm:px-6">
+      <div className="chrome-mini-player-inner mx-auto flex h-13 max-w-7xl items-center gap-2.5 px-3 sm:px-6 2xl:max-w-[1600px] min-[2560px]:max-w-[1920px]">
         <Link
           to={targetHref}
           aria-label={t('audio.openHymn')}

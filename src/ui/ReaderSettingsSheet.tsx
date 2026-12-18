@@ -18,7 +18,7 @@ export function ReaderSettingsSheet({open, onClose}: {open: boolean; onClose: ()
   return (
     <ModalPortal>
       <div
-        className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4"
+        className="fold-span-modal fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4"
         onClick={(e) => {
           if (e.target === e.currentTarget) onClose();
         }}
@@ -75,7 +75,7 @@ export function ReaderSettingsSheet({open, onClose}: {open: boolean; onClose: ()
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-4 pb-4 sm:px-6 sm:pb-6">
+        <div className="flex-1 overflow-y-auto px-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-6 sm:pb-6">
           <ReaderPreferencesPanel wakeLockSwitchId="sheet-wake-lock-switch" />
         </div>
         </div>

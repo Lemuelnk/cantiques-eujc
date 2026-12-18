@@ -104,6 +104,137 @@
   padding-top: env(safe-area-inset-top);
 }
 
+.pl-safe {
+  padding-left: env(safe-area-inset-left);
+}
+
+.pr-safe {
+  padding-right: env(safe-area-inset-right);
+}
+
+.px-safe {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+@media (max-height: 500px) {
+  .chrome-header-bar {
+    height: 2.75rem;
+  }
+  .chrome-bottom-bar {
+    height: 2.875rem;
+  }
+  .chrome-mini-player {
+    bottom: calc(2.875rem + env(safe-area-inset-bottom));
+  }
+  .chrome-mini-player-inner {
+    height: 2.75rem;
+  }
+  .chrome-main-nav-mini {
+    padding-bottom: 6.5rem;
+  }
+  .chrome-main-nav-plain {
+    padding-bottom: 3.75rem;
+  }
+  .chrome-toast-nav-mini {
+    bottom: calc(6.25rem + env(safe-area-inset-bottom));
+  }
+  .chrome-toast-nav-plain {
+    bottom: calc(3.5rem + env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-height: 500px) and (min-width: 768px) {
+  .chrome-mini-player-nav {
+    bottom: 0;
+  }
+  .chrome-main-nav-mini:not(.chrome-main-hymn) {
+    padding-bottom: 5.5rem;
+  }
+  .chrome-main-nav-plain:not(.chrome-main-hymn) {
+    padding-bottom: 2.25rem;
+  }
+  .chrome-toast-nav-mini:not(.chrome-toast-hymn) {
+    bottom: calc(4.25rem + env(safe-area-inset-bottom));
+  }
+  .chrome-toast-nav-plain:not(.chrome-toast-hymn) {
+    bottom: calc(1.25rem + env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-height: 500px) and (min-width: 1024px) {
+  .chrome-mini-player-hymn {
+    bottom: 0;
+  }
+  .chrome-main-hymn.chrome-main-nav-mini {
+    padding-bottom: 5.5rem;
+  }
+  .chrome-main-hymn.chrome-main-nav-plain {
+    padding-bottom: 2.25rem;
+  }
+  .chrome-toast-hymn.chrome-toast-nav-mini {
+    bottom: calc(4.25rem + env(safe-area-inset-bottom));
+  }
+  .chrome-toast-hymn.chrome-toast-nav-plain {
+    bottom: calc(1.25rem + env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-height: 400px) {
+  .chrome-bottom-label {
+    display: none;
+  }
+}
+
+/* Dual-screen & Foldable horizontal hinge (Surface Duo, Galaxy Z Fold spanned) */
+@media (horizontal-viewport-segments: 2) {
+  .fold-split-2col {
+    display: grid;
+    grid-template-columns: env(viewport-segment-width 0 0) env(viewport-segment-width 1 0);
+    column-gap: calc(env(viewport-segment-left 1 0) - env(viewport-segment-right 0 0));
+    align-items: start;
+  }
+  .fold-split-2col > * {
+    grid-column: span 1 !important;
+    min-width: 0;
+  }
+  .fold-rail-pane {
+    display: flex !important;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .fold-span-modal {
+    justify-content: flex-start !important;
+    padding-left: 1rem;
+    padding-right: calc(100vw - env(viewport-segment-right 0 0) + 1rem);
+  }
+  .fold-worship-bar {
+    margin-left: 0;
+    margin-right: auto;
+    width: env(viewport-segment-width 0 0);
+    max-width: env(viewport-segment-width 0 0);
+  }
+}
+
+/* Foldable vertical hinge / Flex Mode (Flip/Fold half-folded horizontally) */
+@media (vertical-viewport-segments: 2) {
+  .fold-span-modal {
+    align-items: flex-end !important;
+    padding-bottom: 1rem;
+  }
+  .fold-span-modal > [role='dialog'],
+  .fold-span-modal > div[tabindex='-1'] {
+    max-height: calc(env(viewport-segment-height 0 1) - 1.5rem);
+  }
+}
+
+/* 4K / QHD worship projection gentle scaling */
+@media (min-width: 2560px) {
+  html {
+    font-size: 112.5%;
+  }
+}
+
 .no-scrollbar {
   scrollbar-width: none;
   -ms-overflow-style: none;
