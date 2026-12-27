@@ -179,34 +179,51 @@ export class AdminApiError extends Error {
   }
 }
 
-const LEGACY_TOKEN_STORAGE_KEY = 'cantiques-eujc-admin-token';
+const ADMIN_TOKEN_STORAGE_KEY = 'cantiques-eujc-admin-token';
 let inMemoryAdminToken = '';
 
-function purgeLegacyStoredToken(): void {
+function readStoredAdminToken(): string {
   try {
     if (typeof sessionStorage !== 'undefined') {
-      sessionStorage.removeItem(LEGACY_TOKEN_STORAGE_KEY);
+      return normalizeAdminToken(sessionStorage.getItem(ADMIN_TOKEN_STORAGE_KEY) || '');
     }
   } catch {
-    // Ignore storage access failure
+    // Storage may be unavailable in restricted browser contexts.
   }
+  return inMemoryAdminToken;
 }
 
 // isSafeHttpsUrl is imported and re-exported from reportService
 
 export function loadAdminToken(): string {
-  purgeLegacyStoredToken();
+  inMemoryAdminToken = readStoredAdminToken();
   return inMemoryAdminToken;
 }
 
 export function saveAdminToken(token: string): void {
-  purgeLegacyStoredToken();
   inMemoryAdminToken = normalizeAdminToken(token);
+  try {
+    if (typeof sessionStorage !== 'undefined') {
+      if (inMemoryAdminToken) {
+        sessionStorage.setItem(ADMIN_TOKEN_STORAGE_KEY, inMemoryAdminToken);
+      } else {
+        sessionStorage.removeItem(ADMIN_TOKEN_STORAGE_KEY);
+      }
+    }
+  } catch {
+    // Keep the token in memory for this page if storage is unavailable.
+  }
 }
 
 export function clearAdminToken(): void {
   inMemoryAdminToken = '';
-  purgeLegacyStoredToken();
+  try {
+    if (typeof sessionStorage !== 'undefined') {
+      sessionStorage.removeItem(ADMIN_TOKEN_STORAGE_KEY);
+    }
+  } catch {
+    // Ignore storage access failure.
+  }
 }
 
 async function parseErrorMessage(res: Response): Promise<string> {
