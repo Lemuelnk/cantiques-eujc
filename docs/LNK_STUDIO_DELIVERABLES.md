@@ -98,3 +98,36 @@ Références :
 - [README des assets applications](https://github.com/Lemuelnk/lnk-studio/blob/main/assets/images/pages/dev/README.md)
 - [Visuels de l'accueil](https://github.com/Lemuelnk/lnk-studio/blob/main/docs/VISUELS-ACCUEIL.md)
 - [Contrat Brand-kit](https://github.com/Lemuelnk/Brand-kit/blob/main/docs/LNK-STUDIO-ASSET-INTEGRATION.md)
+
+
+## 9. Livrable complémentaire - Hero de l'accueil LNK Studio
+
+Le Hero animé de LNK Studio utilise une capture smartphone dédiée, distincte des captures de la fiche application et du slot WORK-03.
+
+### Fichier demandé
+
+- **Nom :** hero-mobile.webp.
+- **Format :** WebP sRGB, qualité 82 à 86.
+- **Dimensions :** 780 × 1688 px, proche de 9:19.5.
+- **Poids cible :** <= 120 Ko.
+- **Destination LNK Studio :** assets/images/pages/home/scene/cantiques-hero-mobile.webp.
+- **Usage :** aperçu de l'application dans un châssis smartphone CSS, en bas à gauche de la scène.
+
+### Capture attendue
+
+- Capture directe de la version Web/PWA ou Android réellement disponible et actuelle.
+- Préférer le thème sombre s'il existe dans la version publiée; ne pas inventer un thème ou modifier l'interface uniquement pour la capture.
+- Montrer un écran immédiatement reconnaissable et lisible : liste de cantiques, lecture ou recherche, selon la version effectivement disponible.
+- Nettoyer les notifications, barres système parasites, bandeaux navigateur, erreurs et données privées.
+- Ne pas ajouter de faux téléphone, fausse barre système, badge promotionnel ou texte incrusté.
+- Garder l'en-tête et le contenu essentiel dans les 80 % supérieurs pour tolérer le recadrage CSS.
+
+### Séparation des usages
+
+- mobile-2.webp reste le visuel utilisé pour WORK-03 et la fiche application selon le contrat existant.
+- hero-mobile.webp est un export dédié au Hero; ne pas remplacer ni renommer mobile-2.webp.
+- Le contenu affiché doit être autorisé à être présenté publiquement. Ne pas inclure de données privées ni de contenu dont les droits ne sont pas vérifiés.
+
+Joindre au manifeste la version de l'application capturée, la plateforme, le thème, la date de capture, les dimensions mesurées, le poids, le profil sRGB et le chemin source.
+
+Cette section est une demande de production et ne signifie pas que la capture existe déjà ou qu'elle est intégrée au site.
