@@ -26,6 +26,8 @@ Cantiques EUJC est une application de consultation, de recherche et de lecture d
 
 Les procédures internes de déploiement et secrets d’exploitation ne figurent pas dans ce dépôt public ; la documentation technique d’architecture et de configuration générale est disponible dans [`docs/`](./docs/).
 
+Pour préparer ou actualiser les visuels de la fiche application sur LNK Studio, suivre le [contrat de livraison dédié](./docs/LNK_STUDIO_DELIVERABLES.md).
+
 ## Démarrage local
 
 ### Prérequis
