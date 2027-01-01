@@ -3,7 +3,7 @@
 > Contrat de préparation et de transmission des visuels Cantiques EUJC vers le site LNK Studio.
 > Référentiel visuel : [Brand-kit - LNK Studio Asset Integration](https://github.com/Lemuelnk/Brand-kit/blob/main/docs/LNK-STUDIO-ASSET-INTEGRATION.md).
 > Source de vérité de l'intégration : [LNK Studio](https://github.com/Lemuelnk/lnk-studio).
-> Vérifié le 2026-12-31.
+> Vérifié le 2027-01-01.
 
 ## 1. Périmètre
 
@@ -130,4 +130,4 @@ Le Hero animé de LNK Studio utilise une capture smartphone dédiée, distincte 
 
 Joindre au manifeste la version de l'application capturée, la plateforme, le thème, la date de capture, les dimensions mesurées, le poids, le profil sRGB et le chemin source.
 
-Cette section est une demande de production et ne signifie pas que la capture existe déjà ou qu'elle est intégrée au site.
+État de destination au 2027-01-01 : `assets/images/pages/home/scene/cantiques-hero-mobile.webp` existe déjà dans le dépôt LNK Studio. Cela confirme la présence du fichier à destination, pas la provenance de l'export, sa conformité au présent contrat ni sa validation visuelle finale. Le producteur doit confirmer le fichier source, la version capturée et le manifeste avant de déclarer le livrable validé.
